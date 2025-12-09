@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ThemeProvider } from "@/components/shared/theme-provider/ThemeProvider";
 
 export const metadata: Metadata = {
 	title: "Create Next App",
@@ -13,7 +12,7 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="ja" suppressHydrationWarning>
+		<html lang="ja">
 			<body
 				className="antialiased"
 				style={{
@@ -21,18 +20,11 @@ export default function RootLayout({
 						'"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic Pro", "ヒラギノ角ゴ Pro W3", "メイリオ", Meiryo, "游ゴシック", YuGothic, sans-serif',
 				}}
 			>
-				<ThemeProvider
-					attribute="class"
-					defaultTheme="system"
-					enableSystem
-					disableTransitionOnChange
-				>
-					<div className="flex min-h-dvh flex-col gap-16">
-						<div className="flex w-full flex-1 justify-center px-6 md:px-4">
-							<div className="container w-full">{children}</div>
-						</div>
+				<div className="flex min-h-dvh flex-col gap-16">
+					<div className="flex w-full flex-1 justify-center px-6 md:px-4">
+						<div className="container w-full">{children}</div>
 					</div>
-				</ThemeProvider>
+				</div>
 			</body>
 		</html>
 	);
