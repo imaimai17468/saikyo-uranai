@@ -34,3 +34,29 @@ export const fortuneRequestSchema = z.object({
 	name: z.string().min(1),
 	birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
+
+/**
+ * 占い結果の個別項目のスキーマ
+ */
+const fortuneResultSchema = z.object({
+	title: z.string(),
+	content: z.string(),
+});
+
+/**
+ * API レスポンス用のバリデーションスキーマ
+ */
+export const fortuneResponseSchema = z.object({
+	results: z.object({
+		westernAstrology: fortuneResultSchema,
+		numerology: fortuneResultSchema,
+		fourPillars: fortuneResultSchema,
+		nineStars: fortuneResultSchema,
+		moonStation: fortuneResultSchema,
+		sixStars: fortuneResultSchema,
+		zeroScience: fortuneResultSchema,
+		calendar: fortuneResultSchema,
+		nameReading: fortuneResultSchema,
+		soundSpirit: fortuneResultSchema,
+	}),
+});
