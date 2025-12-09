@@ -57,7 +57,9 @@ export function DatePicker({
 					}
 					initialFocus
 					locale={ja}
-					captionLayout="dropdown-months"
+					captionLayout="dropdown"
+					fromYear={1900}
+					toYear={new Date().getFullYear()}
 					classNames={{
 						months: "text-purple-100",
 						month_caption: "text-purple-100",
@@ -66,6 +68,9 @@ export function DatePicker({
 						weekday: "text-purple-300/60",
 						day: "text-purple-100",
 						today: "bg-purple-500/20 text-purple-100",
+						dropdown_root: "text-purple-100",
+						dropdown: "text-purple-100",
+						caption_label: "text-purple-100",
 					}}
 				/>
 			</PopoverContent>
