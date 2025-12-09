@@ -65,12 +65,12 @@ export function DatePicker({
 						month_caption: "text-purple-100",
 						button_previous: "hidden",
 						button_next: "hidden",
-						weekday: "text-purple-300/60 text-center",
+						weekday: "text-purple-300/60 flex justify-center items-center",
 						day: "text-purple-100",
 						today: "bg-purple-500/20 text-purple-100",
 						dropdown_root: "text-purple-100",
 						dropdown: "text-purple-100",
-						caption_label: "text-purple-100",
+						caption_label: "hidden",
 					}}
 				/>
 			</PopoverContent>
