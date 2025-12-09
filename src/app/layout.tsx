@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Header } from "@/components/shared/header/Header";
 import { ThemeProvider } from "@/components/shared/theme-provider/ThemeProvider";
 
 export const metadata: Metadata = {
@@ -29,7 +28,6 @@ export default function RootLayout({
 					disableTransitionOnChange
 				>
 					<div className="flex min-h-dvh flex-col gap-16">
-						<Header />
 						<div className="flex w-full flex-1 justify-center px-6 md:px-4">
 							<div className="container w-full">{children}</div>
 						</div>
