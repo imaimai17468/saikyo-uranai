@@ -55,17 +55,17 @@ export function DatePicker({
 					disabled={(date) =>
 						date > new Date() || date < new Date("1900-01-01")
 					}
-					initialFocus
 					locale={ja}
 					captionLayout="dropdown"
-					fromYear={1900}
-					toYear={new Date().getFullYear()}
+					startMonth={new Date(1900, 0)}
+					endMonth={new Date()}
+					defaultMonth={date || new Date(1990, 0)}
 					classNames={{
 						months: "text-purple-100",
 						month_caption: "text-purple-100",
-						button_previous: "text-purple-300 hover:text-purple-100",
-						button_next: "text-purple-300 hover:text-purple-100",
-						weekday: "text-purple-300/60",
+						button_previous: "hidden",
+						button_next: "hidden",
+						weekday: "text-purple-300/60 text-center",
 						day: "text-purple-100",
 						today: "bg-purple-500/20 text-purple-100",
 						dropdown_root: "text-purple-100",
