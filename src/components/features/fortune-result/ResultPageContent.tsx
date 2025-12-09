@@ -1,67 +1,24 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import type { FortuneResponse } from "@/entities/fortune/fortuneTypes";
 import { fetchFortuneResult } from "@/gateways/fortune/fortuneGateway";
 import { ResultPageAccordion } from "./ResultPageAccordion";
-import { ResultPageError } from "./ResultPageError";
-import { ResultPageLoading } from "./ResultPageLoading";
 import { ResultPageSidebar } from "./ResultPageSidebar";
 
+type ResultPageContentProps = {
+	name: string;
+	birthdate: string;
+};
+
 /**
- * 占い結果ページのメインコンテンツ
- * API呼び出しと状態管理を担当する
+ * 占い結果ページのメインコンテンツ（Server Component）
+ * APIを呼び出して占い結果を取得し、表示する
+ * @param name - ユーザー名
+ * @param birthdate - 生年月日（YYYY-MM-DD形式）
  */
-export const ResultPageContent = () => {
-	const searchParams = useSearchParams();
-	const name = searchParams.get("name");
-	const birthdate = searchParams.get("birthdate");
-
-	// 初期状態を計算（useEffect内でのsetStateを避ける）
-	const hasValidParams = !!(name && birthdate);
-	const [loading, setLoading] = useState<boolean>(hasValidParams);
-	const [error, setError] = useState<string | null>(
-		hasValidParams ? null : "名前または生年月日が指定されていません",
-	);
-	const [results, setResults] = useState<FortuneResponse["results"] | null>(
-		null,
-	);
-
-	useEffect(() => {
-		if (!hasValidParams) {
-			return;
-		}
-
-		fetchFortuneResult({ name, birthdate })
-			.then((data) => {
-				setResults(data.results);
-			})
-			.catch((err) => {
-				console.error("Fortune fetch error:", err);
-				setError(
-					err instanceof Error ? err.message : "占い結果の取得に失敗しました",
-				);
-			})
-			.finally(() => {
-				setLoading(false);
-			});
-	}, [name, birthdate, hasValidParams]);
-
-	// エラー表示
-	if (error) {
-		return <ResultPageError error={error} />;
-	}
-
-	// ローディング表示
-	if (loading) {
-		return <ResultPageLoading name={name ?? undefined} />;
-	}
-
-	// 結果表示
-	if (!results) {
-		return <ResultPageError error="占い結果が見つかりません" />;
-	}
+export const ResultPageContent = async ({
+	name,
+	birthdate,
+}: ResultPageContentProps) => {
+	// Server Componentで直接データフェッチ
+	const data = await fetchFortuneResult({ name, birthdate });
 
 	return (
 		<div className="space-y-8">
@@ -78,7 +35,7 @@ export const ResultPageContent = () => {
 
 				{/* 右側：占い結果（Accordion） */}
 				<main className="min-w-0 flex-1">
-					<ResultPageAccordion results={results} />
+					<ResultPageAccordion results={data.results} />
 				</main>
 			</div>
 		</div>

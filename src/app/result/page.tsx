@@ -1,11 +1,9 @@
-import { Suspense } from "react";
-import { ResultPageContent } from "@/components/features/fortune-result/ResultPageContent";
-import { ResultPageLoading } from "@/components/features/fortune-result/ResultPageLoading";
+import { ResultPageWrapper } from "@/components/features/fortune-result/ResultPageWrapper";
 
+/**
+ * 占い結果ページ
+ * ResultPageWrapperを使用してクエリパラメータを取得し、Server Componentでデータフェッチを行う
+ */
 export default function ResultPage() {
-	return (
-		<Suspense fallback={<ResultPageLoading />}>
-			<ResultPageContent />
-		</Suspense>
-	);
+	return <ResultPageWrapper />;
 }
