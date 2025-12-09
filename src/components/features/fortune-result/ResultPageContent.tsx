@@ -22,10 +22,22 @@ export const ResultPageContent = async ({
 
 	return (
 		<div className="space-y-8">
-			{/* ヘッダー */}
-			<div className="space-y-2 text-center">
-				<h1 className="font-bold text-3xl md:text-4xl">{name}さんの占い結果</h1>
-				<p className="text-muted-foreground">生年月日: {birthdate}</p>
+			{/* ヘッダー：劇的な演出 */}
+			<div className="relative py-16 text-center">
+				{/* 背景グロー */}
+				<div className="absolute inset-0 flex items-center justify-center">
+					<div className="h-64 w-64 rounded-full bg-purple-500/20 blur-3xl" />
+				</div>
+
+				{/* コンテンツ */}
+				<div className="relative space-y-4">
+					<h1 className="font-bold text-4xl md:text-5xl lg:text-6xl">
+						<span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+							{name}さんの占い結果
+						</span>
+					</h1>
+					<p className="text-lg text-purple-200/70">生年月日: {birthdate}</p>
+				</div>
 			</div>
 
 			{/* メインコンテンツ */}
