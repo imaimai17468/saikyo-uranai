@@ -3,6 +3,8 @@
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
+import type { ChangeEvent } from "react";
+import type { DropdownProps } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -10,6 +12,13 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 type DatePickerProps = {
@@ -17,6 +26,45 @@ type DatePickerProps = {
 	onDateChange?: (date: Date | undefined) => void;
 	placeholder?: string;
 };
+
+/**
+ * カスタムセレクトドロップダウンコンポーネント（濃い紫背景）
+ */
+function CustomSelectDropdown(props: DropdownProps) {
+	const { options, value, onChange } = props;
+
+	const handleValueChange = (newValue: string) => {
+		if (onChange) {
+			const syntheticEvent = {
+				target: {
+					value: newValue,
+				},
+			} as ChangeEvent<HTMLSelectElement>;
+
+			onChange(syntheticEvent);
+		}
+	};
+
+	return (
+		<Select value={value?.toString()} onValueChange={handleValueChange}>
+			<SelectTrigger className="border-purple-500/20 bg-slate-800/80 text-purple-100 hover:bg-slate-700/80 focus:ring-purple-400/50">
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent className="border-purple-500/20 bg-slate-900/95 backdrop-blur-xl">
+				{options?.map((option) => (
+					<SelectItem
+						key={option.value}
+						value={option.value.toString()}
+						disabled={option.disabled}
+						className="text-purple-100 focus:bg-purple-500/20 focus:text-purple-50"
+					>
+						{option.label}
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	);
+}
 
 /**
  * カレンダーから日付を選択するコンポーネント
@@ -60,6 +108,9 @@ export function DatePicker({
 					startMonth={new Date(1900, 0)}
 					endMonth={new Date()}
 					defaultMonth={date || new Date(1990, 0)}
+					components={{
+						Dropdown: CustomSelectDropdown,
+					}}
 					classNames={{
 						months: "text-purple-100",
 						month_caption: "text-purple-100",
@@ -68,8 +119,6 @@ export function DatePicker({
 						weekday: "text-purple-300/60 flex justify-center items-center",
 						day: "text-purple-100",
 						today: "bg-purple-500/20 text-purple-100",
-						dropdown_root: "text-purple-100",
-						dropdown: "text-purple-100",
 						caption_label: "hidden",
 					}}
 				/>
