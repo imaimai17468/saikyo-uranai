@@ -14,16 +14,14 @@ export default function RootLayout({
 	return (
 		<html lang="ja">
 			<body
-				className="antialiased"
+				className="bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 antialiased"
 				style={{
 					fontFamily:
 						'"Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", "Hiragino Kaku Gothic Pro", "ヒラギノ角ゴ Pro W3", "メイリオ", Meiryo, "游ゴシック", YuGothic, sans-serif',
 				}}
 			>
-				<div className="flex min-h-dvh flex-col gap-16">
-					<div className="flex w-full flex-1 justify-center px-6 md:px-4">
-						<div className="container w-full">{children}</div>
-					</div>
+				<div className="flex min-h-dvh flex-col">
+					<div className="flex w-full flex-1 justify-center">{children}</div>
 				</div>
 			</body>
 		</html>
