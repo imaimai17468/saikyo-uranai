@@ -42,7 +42,7 @@ export const FortuneForm = () => {
 		<div className="flex min-h-[70vh] items-center justify-center">
 			<div className="w-full max-w-md space-y-8">
 				<div className="text-center">
-					<h1 className="font-bold text-4xl">最強の占い</h1>
+					<h1 className="font-bold text-4xl">最強占い</h1>
 					<p className="mt-2 text-muted-foreground">
 						あなたの名前と生年月日から、10種類の占いで運勢を診断します
 					</p>
