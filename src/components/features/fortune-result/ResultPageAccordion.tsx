@@ -19,7 +19,7 @@ type ResultPageAccordionProps = {
  */
 export const ResultPageAccordion = ({ results }: ResultPageAccordionProps) => {
 	return (
-		<Accordion type="single" collapsible className="space-y-2">
+		<Accordion type="single" collapsible className="space-y-4">
 			{fortuneItems.map((item) => {
 				const result = results[item.key];
 				return (
@@ -27,16 +27,18 @@ export const ResultPageAccordion = ({ results }: ResultPageAccordionProps) => {
 						key={item.key}
 						value={item.key}
 						id={item.key}
-						className="scroll-mt-24 rounded-lg border bg-card px-4"
+						className="scroll-mt-24 rounded-xl bg-slate-900/40 px-6 py-2 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 hover:ring-purple-400/30"
 					>
 						<AccordionTrigger className="hover:no-underline">
-							<div className="flex items-center gap-3">
-								<span className="text-2xl">{item.emoji}</span>
-								<span className="font-semibold">{result.title}</span>
+							<div className="flex items-center gap-4">
+								<span className="text-3xl">{item.emoji}</span>
+								<span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text font-semibold text-transparent">
+									{result.title}
+								</span>
 							</div>
 						</AccordionTrigger>
 						<AccordionContent>
-							<div className="whitespace-pre-wrap pt-2 pb-4 text-sm leading-relaxed">
+							<div className="whitespace-pre-wrap pt-4 pb-6 text-base text-slate-200 leading-relaxed">
 								{result.content}
 							</div>
 						</AccordionContent>

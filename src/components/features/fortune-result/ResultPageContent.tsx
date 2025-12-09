@@ -41,7 +41,7 @@ export const ResultPageContent = async ({
 			</div>
 
 			{/* メインコンテンツ */}
-			<div className="flex flex-col gap-8 lg:flex-row">
+			<div className="flex flex-col gap-12 lg:flex-row">
 				{/* 左側：目次（Sticky） */}
 				<ResultPageSidebar />
 
