@@ -13,7 +13,9 @@ import type {
 export const fetchFortuneResult = async (
 	request: FortuneRequest,
 ): Promise<FortuneResponse> => {
-	const response = await fetch("/api/fortune", {
+	// Server Componentでは絶対URLが必要
+	const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+	const response = await fetch(`${baseUrl}/api/fortune`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
@@ -22,7 +24,28 @@ export const fetchFortuneResult = async (
 	});
 
 	if (!response.ok) {
-		throw new Error("占い結果の取得に失敗しました");
+		// エラーレスポンスの詳細を取得
+		let errorMessage = "占い結果の取得に失敗しました";
+		try {
+			const errorData = await response.json();
+			if (errorData.error) {
+				errorMessage = errorData.error;
+			}
+			if (errorData.details) {
+				console.error("API Error details:", errorData.details);
+			}
+		} catch {
+			// JSON解析失敗時は汎用メッセージを使用
+		}
+
+		// 429エラー（クォータ超過）の場合は専用メッセージ
+		if (response.status === 429) {
+			throw new Error(
+				"APIの利用制限に達しました。しばらく時間をおいてから再度お試しください。",
+			);
+		}
+
+		throw new Error(errorMessage);
 	}
 
 	const data = await response.json();
