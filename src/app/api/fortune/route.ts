@@ -116,7 +116,7 @@ export async function POST(req: Request) {
 		console.error("Fortune API error:", error);
 		return NextResponse.json(
 			{
-				error: "Failed to generate fortune",
+				error: "占い結果の生成に失敗しました",
 				details: error instanceof Error ? error.message : "Unknown error",
 			},
 			{ status: 500 },
