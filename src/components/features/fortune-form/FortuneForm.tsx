@@ -50,7 +50,7 @@ export const FortuneForm = () => {
 						<span className="text-purple-300">バカ最強占い</span>
 					</h1>
 					<p className="mx-auto mt-6 max-w-lg text-lg text-purple-200/80 leading-relaxed md:text-xl">
-						あなたの名前と生年月日から、
+						あなたの名前と生年月日から
 						<br />
 						10種類の占いで運勢を診断します
 					</p>
