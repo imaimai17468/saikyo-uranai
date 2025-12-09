@@ -19,7 +19,12 @@ type ResultPageAccordionProps = {
  */
 export const ResultPageAccordion = ({ results }: ResultPageAccordionProps) => {
 	return (
-		<Accordion type="single" collapsible className="space-y-4">
+		<Accordion
+			type="single"
+			collapsible
+			defaultValue="westernAstrology"
+			className="space-y-4"
+		>
 			{fortuneItems.map((item) => {
 				const result = results[item.key];
 				return (
@@ -38,7 +43,7 @@ export const ResultPageAccordion = ({ results }: ResultPageAccordionProps) => {
 							</div>
 						</AccordionTrigger>
 						<AccordionContent>
-							<div className="whitespace-pre-wrap pt-4 pb-6 text-base text-slate-200 leading-relaxed">
+							<div className="max-w-prose whitespace-pre-wrap break-words pt-4 pb-6 text-base text-slate-200 leading-relaxed">
 								{result.content}
 							</div>
 						</AccordionContent>

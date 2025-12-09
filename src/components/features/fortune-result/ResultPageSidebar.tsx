@@ -11,6 +11,14 @@ import { fortuneItems } from "@/entities/fortune/fortuneTypes";
 export const ResultPageSidebar = () => {
 	const router = useRouter();
 
+	const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+		e.preventDefault();
+		const element = document.getElementById(id);
+		if (element) {
+			element.scrollIntoView({ behavior: "smooth", block: "start" });
+		}
+	};
+
 	return (
 		<aside className="lg:w-64 lg:shrink-0">
 			<nav className="space-y-4 rounded-xl bg-slate-900/60 p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl lg:sticky lg:top-24">
@@ -22,7 +30,8 @@ export const ResultPageSidebar = () => {
 						<li key={item.key}>
 							<a
 								href={`#${item.key}`}
-								className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all duration-200 hover:bg-purple-900/30 hover:shadow-lg hover:shadow-purple-500/20 hover:ring-1 hover:ring-purple-400/30"
+								onClick={(e) => handleClick(e, item.key)}
+								className="flex items-center gap-2 rounded-lg px-3 py-2 text-purple-200 text-sm transition-all duration-200 hover:bg-purple-900/30 hover:text-purple-100 hover:shadow-lg hover:shadow-purple-500/20 hover:ring-1 hover:ring-purple-400/30"
 							>
 								<span className="text-lg">{item.emoji}</span>
 								<span>{item.label}</span>
