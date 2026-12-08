@@ -8,6 +8,8 @@ import type { Reading } from "@/domain/fortune/reading.ts";
 import { runAllFortunes } from "@/domain/fortune/run-all.ts";
 import { makeRunHandler } from "@/shared/infrastructure/runtime.ts";
 import { REFUSALS } from "./reading-page.content.ts";
+import type { ShareContent } from "./share-links.ts";
+import { shareContent, siteTopUrl } from "./share-links.ts";
 
 /** The query string the form sends: `sei`, `mei`, `birthdate` and `strokes`. */
 export type ReadingQuery = Readonly<Record<string, string>>;
@@ -18,6 +20,7 @@ export interface ReadingShown {
   readonly mei: string;
   readonly birthdate: SimpleDate;
   readonly reading: Reading;
+  readonly share: ShareContent;
 }
 
 export interface InputRefused {
@@ -41,10 +44,14 @@ const textOf = (query: ReadingQuery, key: string): string =>
     Option.getOrElse(() => "")
   );
 
-/** The result page's props for the query, judged as of `today`. */
+/**
+ * The result page's props for the query, judged as of `today`, with the
+ * reading shared as a link to `siteUrl`.
+ */
 export const readingPageProps = (
   query: ReadingQuery,
-  today: SimpleDate
+  today: SimpleDate,
+  siteUrl: string
 ): ReadingPageProps => {
   const sei = textOf(query, "sei");
   const mei = textOf(query, "mei");
@@ -76,6 +83,7 @@ export const readingPageProps = (
       mei: report.mei,
       reading: report.reading,
       sei: report.sei,
+      share: shareContent(report.reading, siteUrl),
     })),
     Option.getOrElse(Function.constant(UNREADABLE))
   );
@@ -83,12 +91,18 @@ export const readingPageProps = (
 
 /** The props for the query, judged as of today in JST. */
 export const readingPagePropsToday = (
-  query: ReadingQuery
+  query: ReadingQuery,
+  siteUrl: string
 ): Effect.Effect<ReadingPageProps> =>
-  todayInJst.pipe(Effect.map((today) => readingPageProps(query, today)));
+  todayInJst.pipe(
+    Effect.map((today) => readingPageProps(query, today, siteUrl))
+  );
 
 const run = makeRunHandler(Layer.empty);
 
+/** The props for the request at `requestUrl`, whose query is `query`. */
 export const loadReadingPage = (
-  query: ReadingQuery
-): Promise<ReadingPageProps> => run(readingPagePropsToday(query));
+  query: ReadingQuery,
+  requestUrl: string
+): Promise<ReadingPageProps> =>
+  run(readingPagePropsToday(query, siteTopUrl(requestUrl)));

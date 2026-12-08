@@ -13,6 +13,7 @@ export const ReadingPage = (props: ReadingPageProps) => {
       mei={props.mei}
       birthdate={props.birthdate}
       reading={props.reading}
+      share={props.share}
     />
   );
 };
