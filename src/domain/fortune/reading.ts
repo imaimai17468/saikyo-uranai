@@ -19,9 +19,23 @@ import { Array, Option, pipe } from "effect";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { mod } from "@/domain/fortune/core/date.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
+import { palaceIn } from "@/domain/fortune/methods/kyusei/kyusei.ts";
+import type { Luck } from "@/domain/fortune/methods/seimei/number-meanings.values.ts";
+import type { FrameLucks } from "@/domain/fortune/methods/seimei/seimei.ts";
 import { THEME_LABELS } from "@/domain/fortune/themes.content.ts";
 import type { ThemeScore } from "@/domain/fortune/themes.ts";
 import type { ThemeKey } from "@/domain/fortune/types.ts";
+import { ELEMENT_ADVICE_TEXTS, THEME_AREA_TEXTS } from "./areas.content.ts";
+import {
+  BIRTHDAY_TEXTS,
+  DAY_STEM_TEXTS,
+  FRAME_TEXTS,
+  LIFE_PATH_TEXTS,
+  PALACE_TEXTS,
+  STAR_HEALTH_TEXTS,
+  TSUHEN_TEXTS,
+} from "./numbers.content.ts";
+import type { FrameTexts } from "./numbers.content.ts";
 import {
   AREA_QUIET_TEXTS,
   AREA_YEAR_TEXTS,
@@ -32,6 +46,13 @@ import type { OutlookArea } from "./outlook.content.ts";
 import { ELEMENT_TEMPERAMENTS, PERSONA_TEXTS } from "./persona.content.ts";
 import type { StrengthScene, WeakPoint } from "./persona.content.ts";
 import { ELEMENT_TEXTS, THEME_TEXTS, YEAR_TEXTS } from "./reading.content.ts";
+import {
+  MOON_SIGN_TEXTS,
+  SEAL_TEXTS,
+  SHUKU_LOVE_TEXTS,
+  SUN_SIGN_TEXTS,
+  TONE_TEXTS,
+} from "./signs.content.ts";
 
 export interface ReadingFacts {
   /** Every theme, highest score first, those no method names included. */
@@ -44,6 +65,30 @@ export interface ReadingFacts {
   /** The quiet period under way in `today`'s year or next to come after it. */
   readonly caution: { readonly from: number; readonly to: number };
   readonly today: SimpleDate;
+  readonly profile: ReadingProfile;
+}
+
+/** What each method gave besides its theme, which the text is built from. */
+export interface ReadingProfile {
+  /** 0 for Aries to 11 for Pisces. */
+  readonly sunSign: number;
+  readonly moonSign: number;
+  /** 0 for 角 to 26 for 軫. */
+  readonly shuku: number;
+  /** 0 for 赤い竜 to 19 for 黄色い太陽. */
+  readonly seal: number;
+  /** 1 to 13. */
+  readonly tone: number;
+  /** 0 for 比肩 to 9 for 印綬. */
+  readonly centerTsuhen: number;
+  /** 0 for 甲 to 9 for 癸. */
+  readonly dayStem: number;
+  /** 1 to 9, 11 or 22. */
+  readonly birthdayNumber: number;
+  /** 1 to 9. */
+  readonly birthStar: number;
+  /** None where a character of the name has no stroke count. */
+  readonly frames: Option.Option<FrameLucks>;
 }
 
 export interface BirthColorFact {
@@ -221,7 +266,7 @@ const timeline = (
 ): readonly ReadingPoint[] =>
   Array.map(Array.range(thisYear, thisYear + TIMELINE_YEARS - 1), (year) => ({
     label: `${year}年`,
-    text: `${yearTextOf(facts, year).label}${timelineMark(facts, year)}`,
+    text: `${yearTextOf(facts, year).label}${timelineMark(facts, year)}。${pick(PALACE_TEXTS, palaceIn(facts.profile.birthStar, year) - 1)}です。`,
   }));
 
 /** A month of the coming twelve, counted from this month. */
@@ -289,6 +334,49 @@ const listeningNoteFor = (first: ThemeKey, second: ThemeKey): string => {
   return LISTENING_NOTE;
 };
 
+const LUCK_ORDER = {
+  凶: 3,
+  半吉: 2,
+  吉: 1,
+  大吉: 0,
+} satisfies Record<Luck, number>;
+
+/** The text for a frame's fortune. */
+const frameText = (texts: FrameTexts, luck: Luck): string =>
+  pick(texts, LUCK_ORDER[luck]);
+
+/** The frame points, none where the name has no frames. */
+const framePoint = (
+  facts: ReadingFacts,
+  label: string,
+  textOf: (lucks: FrameLucks) => string
+): readonly ReadingPoint[] =>
+  pipe(
+    facts.profile.frames,
+    Option.map((lucks): ReadingPoint => ({ label, text: textOf(lucks) })),
+    Option.toArray
+  );
+
+/** The master numbers, kept after 9 in the number texts. */
+const MASTER_NUMBERS: readonly number[] = [11, 22, 33];
+
+/** Where a reduced number's text sits: 1 to 9 first, then the master numbers. */
+export const numberTextIndex = (n: number): number =>
+  pipe(
+    Option.liftPredicate(MASTER_NUMBERS.indexOf(n), (index) => index >= 0),
+    Option.map((index) => 9 + index),
+    Option.getOrElse(() => n - 1)
+  );
+
+/** A section's points labelled by what each says. */
+const labelled = (
+  entries: readonly (readonly [string, string])[]
+): readonly ReadingPoint[] =>
+  pipe(
+    entries,
+    Array.map(([label, text]): ReadingPoint => ({ label, text }))
+  );
+
 export const buildReading = (facts: ReadingFacts): Reading => {
   const first = facts.themes[0].theme;
   const second = pick(facts.themes, 1).theme;
@@ -302,6 +390,18 @@ export const buildReading = (facts: ReadingFacts): Reading => {
   const persona = PERSONA_TEXTS[first];
   const strongHealth = pick(ELEMENT_HEALTH_TEXTS, strong);
   const weakHealth = pick(ELEMENT_HEALTH_TEXTS, weak);
+  const { profile } = facts;
+  const sun = pick(SUN_SIGN_TEXTS, profile.sunSign);
+  const tsuhen = pick(TSUHEN_TEXTS, profile.centerTsuhen);
+  const stem = pick(DAY_STEM_TEXTS, profile.dayStem);
+  const areas = THEME_AREA_TEXTS[first];
+  const strongAdvice = pick(ELEMENT_ADVICE_TEXTS, strong);
+  const weakAdvice = pick(ELEMENT_ADVICE_TEXTS, weak);
+  const laterLife = pipe(
+    profile.frames,
+    Option.map((lucks) => frameText(FRAME_TEXTS.sou, lucks.sou)),
+    Option.getOrElse(() => "")
+  );
 
   return {
     birthColor: facts.birthColor,
@@ -318,8 +418,20 @@ export const buildReading = (facts: ReadingFacts): Reading => {
       {
         body: `${persona.portrait}${PERSONA_TEXTS[second].accent}${pick(ELEMENT_TEMPERAMENTS, strong)}`,
         key: "portrait",
-        outlook: THEME_OUTLOOK_TEXTS[first].growth,
-        points: [],
+        outlook: `${THEME_OUTLOOK_TEXTS[first].growth}${laterLife}`,
+        points: [
+          ...labelled([
+            ["人に見せる顔", sun.portrait],
+            ["生まれ持った役割", pick(SEAL_TEXTS, profile.seal)],
+            [
+              "人生のテーマ",
+              pick(LIFE_PATH_TEXTS, numberTextIndex(facts.lifePath)),
+            ],
+          ]),
+          ...framePoint(facts, "名前に宿る力", (lucks) =>
+            frameText(FRAME_TEXTS.jin, lucks.jin)
+          ),
+        ],
         title: "人物像",
       },
       {
@@ -340,38 +452,68 @@ export const buildReading = (facts: ReadingFacts): Reading => {
         title: "弱みと付き合い方",
       },
       {
-        body: `${primary.work}${secondary.workSub}`,
+        body: `${primary.work}${tsuhen.work}${secondary.workSub}`,
         key: "work",
         outlook: areaOutlook(facts, thisYear, "work"),
-        points: [],
+        points: labelled([
+          ["向いていること", `${tsuhen.fit}。`],
+          [
+            "力が出る場面",
+            pick(BIRTHDAY_TEXTS, numberTextIndex(profile.birthdayNumber)),
+          ],
+          ["気をつけること", tsuhen.caution],
+          ["アドバイス", weakAdvice.work],
+        ]),
         title: "仕事",
       },
       {
-        body: primary.love,
+        body: `${primary.love}${pick(MOON_SIGN_TEXTS, profile.moonSign)}`,
         key: "love",
         outlook: areaOutlook(facts, thisYear, "love"),
-        points: [],
+        points: labelled([
+          ["恋をしたときのあなた", pick(SHUKU_LOVE_TEXTS, profile.shuku)],
+          ["惹かれる相手", sun.partner],
+          ["気をつけること", areas.loveCaution],
+          ["アドバイス", weakAdvice.love],
+        ]),
         title: "恋愛",
       },
       {
-        body: `${THEME_OUTLOOK_TEXTS[first].relations}${listeningNoteFor(first, second)}`,
+        body: `${THEME_OUTLOOK_TEXTS[first].relations}${pick(TONE_TEXTS, profile.tone - 1)}${listeningNoteFor(first, second)}`,
         key: "relations",
         outlook: areaOutlook(facts, thisYear, "relations"),
-        points: [],
+        points: [
+          ...framePoint(facts, "人からの見え方", (lucks) =>
+            frameText(FRAME_TEXTS.gai, lucks.gai)
+          ),
+          ...labelled([
+            ["気をつけること", areas.relationsCaution],
+            ["アドバイス", weakAdvice.relations],
+          ]),
+        ],
         title: "人間関係",
       },
       {
-        body: primary.money,
+        body: `${primary.money}${stem.money}`,
         key: "money",
         outlook: areaOutlook(facts, thisYear, "money"),
-        points: [],
+        points: labelled([
+          ["お金が動く場面", stem.scene],
+          ["向いている増やし方", areas.moneyFit],
+          ["気をつけること", stem.caution],
+          ["アドバイス", weakAdvice.money],
+        ]),
         title: "お金",
       },
       {
-        body: `${strongHealth.strong}${weakHealth.weak}`,
+        body: `${strongHealth.strong}${pick(STAR_HEALTH_TEXTS, profile.birthStar - 1)}`,
         key: "health",
         outlook: areaOutlook(facts, thisYear, "health"),
-        points: [],
+        points: labelled([
+          ["向いている過ごし方", strongAdvice.healthFit],
+          ["気をつけること", weakAdvice.healthCaution],
+          ["アドバイス", weakHealth.weak],
+        ]),
         title: "健康",
       },
       {

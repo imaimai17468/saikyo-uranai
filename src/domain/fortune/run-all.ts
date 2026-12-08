@@ -5,9 +5,13 @@ import {
   birthColorMethod,
   birthColorOf,
 } from "@/domain/fortune/methods/birth-color/birth-color.ts";
-import { kyuseiMethod } from "@/domain/fortune/methods/kyusei/kyusei.ts";
-import { mayaMethod } from "@/domain/fortune/methods/maya/maya.ts";
 import {
+  birthStarOf,
+  kyuseiMethod,
+} from "@/domain/fortune/methods/kyusei/kyusei.ts";
+import { mayaMethod, mayaSignOf } from "@/domain/fortune/methods/maya/maya.ts";
+import {
+  birthdayNumber,
   lifePathNumber,
   numerologyMethod,
 } from "@/domain/fortune/methods/numerology/numerology.ts";
@@ -16,14 +20,24 @@ import {
   nextCautionPeriod,
   rokuseiMethod,
 } from "@/domain/fortune/methods/rokusei/rokusei.ts";
-import { seimeiMethod } from "@/domain/fortune/methods/seimei/seimei.ts";
+import {
+  nameFrameLucks,
+  seimeiMethod,
+} from "@/domain/fortune/methods/seimei/seimei.ts";
 import type { StrokeOverrides } from "@/domain/fortune/methods/seimei/strokes.ts";
 import {
   calcShichu,
   shichuMethod,
 } from "@/domain/fortune/methods/shichu/shichu.ts";
-import { sukuyoMethod } from "@/domain/fortune/methods/sukuyo/sukuyo.ts";
-import { westernMethod } from "@/domain/fortune/methods/western/western.ts";
+import {
+  shukuOf,
+  sukuyoMethod,
+} from "@/domain/fortune/methods/sukuyo/sukuyo.ts";
+import {
+  moonSignOf,
+  sunSignOf,
+  westernMethod,
+} from "@/domain/fortune/methods/western/western.ts";
 import { buildReading } from "@/domain/fortune/reading.ts";
 import type { Reading } from "@/domain/fortune/reading.ts";
 import { scoreThemes } from "@/domain/fortune/themes.ts";
@@ -57,8 +71,8 @@ export const runAllFortunes = (
 ): Option.Option<FortuneReport> => {
   const date = input.birthdate;
   return pipe(
-    sukuyoMethod(date),
-    Option.map((sukuyo): FortuneReport => {
+    Option.all([sukuyoMethod(date), shukuOf(date)]),
+    Option.map(([sukuyo, shuku]): FortuneReport => {
       const methods: readonly MethodResult[] = [
         seimeiMethod(input.sei, input.mei, input.strokeOverrides),
         numerologyMethod(date),
@@ -71,6 +85,8 @@ export const runAllFortunes = (
         birthColorMethod(date),
       ];
       const color = birthColorOf(date);
+      const shichu = calcShichu(date);
+      const { seal, tone } = mayaSignOf(date);
       return {
         birthdate: date,
         mei: input.mei,
@@ -83,8 +99,20 @@ export const runAllFortunes = (
           },
           birthdate: date,
           caution: nextCautionPeriod(calcRokusei(date), input.today.year),
-          elementCounts: calcShichu(date).elementCounts,
+          elementCounts: shichu.elementCounts,
           lifePath: lifePathNumber(date),
+          profile: {
+            birthStar: birthStarOf(date),
+            birthdayNumber: birthdayNumber(date),
+            centerTsuhen: shichu.centerTsuhen,
+            dayStem: shichu.day.stem,
+            frames: nameFrameLucks(input.sei, input.mei, input.strokeOverrides),
+            moonSign: moonSignOf(date),
+            seal,
+            shuku,
+            sunSign: sunSignOf(date),
+            tone,
+          },
           themes: scoreThemes(methods),
           today: input.today,
         }),

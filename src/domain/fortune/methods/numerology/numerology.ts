@@ -34,6 +34,10 @@ export const reduceNumber = (n: number, keepMaster: boolean): number => {
 export const lifePathNumber = ({ year, month, day }: SimpleDate): number =>
   reduceNumber(digitSum(year) + digitSum(month) + digitSum(day), true);
 
+/** The birth day reduced the same way; a day is at most 31, so it never reaches 33. */
+export const birthdayNumber = ({ day }: SimpleDate): number =>
+  reduceNumber(day, true);
+
 const themeOf = (n: number): ThemeKey =>
   Match.value(n).pipe(
     Match.whenOr(1, 8, (): ThemeKey => "lead"),

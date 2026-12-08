@@ -1,13 +1,22 @@
 import { Array, Option, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 import { addDays } from "@/domain/fortune/core/date.ts";
+import type { Luck } from "@/domain/fortune/methods/seimei/number-meanings.values.ts";
 import { NO_OVERRIDES } from "@/domain/fortune/methods/seimei/strokes.ts";
+import { FRAME_TEXTS } from "./numbers.content.ts";
+import { THEME_OUTLOOK_TEXTS } from "./outlook.content.ts";
 import {
   buildReading,
+  numberTextIndex,
   elementExtremes,
   personalYearNumber,
 } from "./reading.ts";
-import type { Reading, ReadingFacts, ReadingSectionKey } from "./reading.ts";
+import type {
+  Reading,
+  ReadingFacts,
+  ReadingProfile,
+  ReadingSectionKey,
+} from "./reading.ts";
 import { runAllFortunes } from "./run-all.ts";
 import type { ThemeScore } from "./themes.ts";
 
@@ -20,6 +29,19 @@ const THEMES: readonly [ThemeScore, ...ThemeScore[]] = [
   { score: 0, theme: "free" },
 ];
 
+const PROFILE: ReadingProfile = {
+  birthStar: 1,
+  birthdayNumber: 6,
+  centerTsuhen: 7,
+  dayStem: 2,
+  frames: Option.some({ gai: "凶", jin: "凶", sou: "大吉" }),
+  moonSign: 1,
+  seal: 2,
+  shuku: 19,
+  sunSign: 9,
+  tone: 12,
+};
+
 const factsWith = (caution: ReadingFacts["caution"]): ReadingFacts => ({
   birthColor: {
     hex: "#f6c933",
@@ -30,6 +52,7 @@ const factsWith = (caution: ReadingFacts["caution"]): ReadingFacts => ({
   caution,
   elementCounts: [1, 3, 1, 1, 0],
   lifePath: 5,
+  profile: PROFILE,
   themes: THEMES,
   today: { day: 8, month: 12, year: 2026 },
 });
@@ -223,4 +246,91 @@ describe(runAllFortunes, () => {
       ).toStrictEqual([]);
     }
   );
+});
+
+describe(numberTextIndex, () => {
+  it.each([
+    [1, 0],
+    [9, 8],
+    [11, 9],
+    [22, 10],
+    [33, 11],
+  ])(
+    "should place the number %i's text at %i when it is looked up",
+    (n, index) => {
+      expect(numberTextIndex(n)).toBe(index);
+    }
+  );
+});
+
+describe("the reading without the name's frames", () => {
+  const reading = buildReading({
+    ...factsWith(LATER_CAUTION),
+    profile: { ...PROFILE, frames: Option.none() },
+  });
+
+  it("should leave the frame points out when the name has no frames", () => {
+    expect(
+      pipe(
+        reading.sections,
+        Array.flatMap((section) => section.points),
+        Array.map((point) => point.label),
+        Array.filter(
+          (label) => label === "名前に宿る力" || label === "人からの見え方"
+        )
+      )
+    ).toStrictEqual([]);
+  });
+
+  it("should end the portrait's outlook with the growth text when the name has no frames", () => {
+    expect(
+      pipe(
+        Array.findFirst(
+          reading.sections,
+          (section) => section.key === "portrait"
+        ),
+        Option.map((section) => section.outlook)
+      )
+    ).toStrictEqual(Option.some(THEME_OUTLOOK_TEXTS.lead.growth));
+  });
+});
+
+describe("the reading with the name's frames", () => {
+  it.each<readonly [Luck, number]>([
+    ["大吉", 0],
+    ["吉", 1],
+    ["半吉", 2],
+    ["凶", 3],
+  ])(
+    "should read the name's core as %s's text when its 人格 is %s",
+    (luck, index) => {
+      const reading = buildReading({
+        ...factsWith(LATER_CAUTION),
+        profile: {
+          ...PROFILE,
+          frames: Option.some({ gai: luck, jin: luck, sou: luck }),
+        },
+      });
+      expect(
+        pipe(
+          reading.sections,
+          Array.flatMap((section) => section.points),
+          Array.findFirst((point) => point.label === "名前に宿る力"),
+          Option.map((point) => point.text)
+        )
+      ).toStrictEqual(Option.some(FRAME_TEXTS.jin[index]));
+    }
+  );
+
+  it("should name the latter half of life in the portrait's outlook when the name has frames", () => {
+    expect(
+      pipe(
+        Array.findFirst(
+          buildReading(factsWith(LATER_CAUTION)).sections,
+          (section) => section.key === "portrait"
+        ),
+        Option.map((section) => section.outlook.includes("人生の後半"))
+      )
+    ).toStrictEqual(Option.some(true));
+  });
 });

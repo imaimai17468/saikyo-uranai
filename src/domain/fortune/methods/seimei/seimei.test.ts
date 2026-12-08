@@ -1,5 +1,6 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
+import { luckOf } from "./number-meanings.ts";
 import { personalityStrokes, seimeiMethod } from "./seimei.ts";
 import {
   findUnknownChars,
@@ -158,5 +159,31 @@ describe(seimeiMethod, () => {
 
   it("should give no theme when a character is uncounted", () => {
     expect(seimeiMethod("髙橋", "一", NO_OVERRIDES).themes).toStrictEqual([]);
+  });
+});
+
+describe(luckOf, () => {
+  it.each([
+    [81, 82, 2],
+    [81, 161, 81],
+    [81, 165, 5],
+    [81, 81, 81],
+  ])(
+    "should read %i-and-over totals as their place in the eighty-one when the total is %i, like %i",
+    (_limit, total, same) => {
+      expect([total, luckOf(total)]).toStrictEqual([total, luckOf(same)]);
+    }
+  );
+
+  it.each([
+    [1, "大吉"],
+    [2, "凶"],
+    [5, "大吉"],
+    [82, "凶"],
+    [161, "大吉"],
+    [165, "大吉"],
+    [162, "凶"],
+  ])("should give %i strokes %s when looked up", (total, luck) => {
+    expect(luckOf(total)).toBe(luck);
   });
 });

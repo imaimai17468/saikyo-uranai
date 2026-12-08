@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { sunSignOf } from "./western.ts";
+import { moonSignOf, sunSignOf } from "./western.ts";
 
 describe(sunSignOf, () => {
   it.each([
@@ -16,5 +16,16 @@ describe(sunSignOf, () => {
     [{ day: 22, month: 7, year: 2024 }, 3],
   ])("should give %o the Sun sign %i when read at noon JST", (date, sign) => {
     expect(sunSignOf(date)).toBe(sign);
+  });
+});
+
+describe(moonSignOf, () => {
+  it.each([
+    // The Moon enters 牡牛座 between 12:00 and 13:00 JST on 1950-06-11.
+    [{ day: 11, month: 6, year: 1950 }, 0],
+    // It enters 射手座 between 11:00 and 12:00 JST on 1950-09-17.
+    [{ day: 17, month: 9, year: 1950 }, 8],
+  ])("should give %o the Moon sign %i when read at noon JST", (date, sign) => {
+    expect(moonSignOf(date)).toBe(sign);
   });
 });

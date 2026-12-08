@@ -13,6 +13,7 @@
  */
 import { Array, pipe } from "effect";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
+import { mod } from "@/domain/fortune/core/date.ts";
 import {
   BRANCH_ELEMENTS,
   dayGanzhi,
@@ -24,6 +25,18 @@ import {
 import type { Ganzhi } from "@/domain/fortune/core/ganzhi.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
 import type { MethodResult, ThemeKey } from "@/domain/fortune/types.ts";
+import { BRANCH_MAIN_STEM } from "./branch-main-stem.values.ts";
+
+/**
+ * The Ten God (通変星) of `otherStem` seen from `dayStem`, 0 to 9 in the order
+ * 比肩 劫財 食神 傷官 偏財 正財 偏官 正官 偏印 印綬: the relation of their elements
+ * (same, the day stem feeds it, controls it, is controlled by it, is fed by
+ * it) and whether their polarities differ.
+ */
+const tsuhenIndexOf = (dayStem: number, otherStem: number): number => {
+  const relation = mod(stemElement(otherStem) - stemElement(dayStem), 5);
+  return relation * 2 + Number(dayStem % 2 !== otherStem % 2);
+};
 
 export interface ShichuRaw {
   readonly year: Ganzhi;
@@ -31,6 +44,8 @@ export interface ShichuRaw {
   readonly day: Ganzhi;
   /** The count of each element (木火土金水) among the six characters. */
   readonly elementCounts: readonly number[];
+  /** The Ten God of the month branch's main hidden stem: the central star. */
+  readonly centerTsuhen: number;
 }
 
 const elementCountsOf = (pillars: readonly Ganzhi[]): readonly number[] => {
@@ -63,6 +78,7 @@ export const calcShichu = (date: SimpleDate): ShichuRaw => {
   );
   const day = dayGanzhi(date);
   return {
+    centerTsuhen: tsuhenIndexOf(day.stem, pick(BRANCH_MAIN_STEM, month.branch)),
     day,
     elementCounts: elementCountsOf([year, month, day]),
     month,
