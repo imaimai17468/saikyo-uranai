@@ -3,7 +3,7 @@
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
-import type { ChangeEvent } from "react";
+import { type ChangeEvent, useState } from "react";
 import type { DropdownProps } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -74,8 +74,17 @@ export function DatePicker({
 	onDateChange,
 	placeholder = "日付を選択",
 }: DatePickerProps) {
+	// 日付を選んだらカレンダーを閉じる。開いたままだと下の送信ボタンを覆ってしまい、
+	// ボタンを押したつもりがカレンダーの日付を押していた（＝送信されない）ことがあった
+	const [open, setOpen] = useState(false);
+
+	const handleSelect = (selected: Date | undefined) => {
+		onDateChange?.(selected);
+		if (selected) setOpen(false);
+	};
+
 	return (
-		<Popover>
+		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
 				<Button
 					variant="outline"
@@ -99,7 +108,7 @@ export function DatePicker({
 				<Calendar
 					mode="single"
 					selected={date}
-					onSelect={onDateChange}
+					onSelect={handleSelect}
 					disabled={(date) =>
 						date > new Date() || date < new Date("1900-01-01")
 					}
