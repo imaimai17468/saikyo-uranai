@@ -15,13 +15,22 @@
  *   up the missing element.
  * The text never names a method; it says only what the methods share.
  */
-import { Array } from "effect";
+import { Array, Option, pipe } from "effect";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { mod } from "@/domain/fortune/core/date.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
 import { THEME_LABELS } from "@/domain/fortune/themes.content.ts";
 import type { ThemeScore } from "@/domain/fortune/themes.ts";
 import type { ThemeKey } from "@/domain/fortune/types.ts";
+import {
+  AREA_QUIET_TEXTS,
+  AREA_YEAR_TEXTS,
+  ELEMENT_HEALTH_TEXTS,
+  THEME_OUTLOOK_TEXTS,
+} from "./outlook.content.ts";
+import type { OutlookArea } from "./outlook.content.ts";
+import { ELEMENT_TEMPERAMENTS, PERSONA_TEXTS } from "./persona.content.ts";
+import type { StrengthScene, WeakPoint } from "./persona.content.ts";
 import { ELEMENT_TEXTS, THEME_TEXTS, YEAR_TEXTS } from "./reading.content.ts";
 
 export interface ReadingFacts {
@@ -44,19 +53,31 @@ export interface BirthColorFact {
 }
 
 export type ReadingSectionKey =
+  | "portrait"
   | "strength"
   | "weakness"
   | "work"
   | "love"
+  | "relations"
   | "money"
+  | "health"
   | "flow";
+
+/** One point of a section: a short label and what it says. */
+export interface ReadingPoint {
+  readonly label: string;
+  readonly text: string;
+}
 
 export interface ReadingSection {
   readonly key: ReadingSectionKey;
   readonly title: string;
+  /** How things stand now. */
   readonly body: string;
   /** The points to list under the body. */
-  readonly points: readonly string[];
+  readonly points: readonly ReadingPoint[];
+  /** What lies ahead from this year, or "" where the section looks at none. */
+  readonly outlook: string;
 }
 
 export interface Reading {
@@ -105,12 +126,16 @@ export const elementExtremes = (counts: readonly number[]): ElementExtremes => {
   };
 };
 
+/** What the personal year of `year` is for. */
+const yearTextOf = (facts: ReadingFacts, year: number) =>
+  pick(YEAR_TEXTS, personalYearNumber(facts.birthdate, year) - 1);
+
 const yearSentence = (
   facts: ReadingFacts,
   year: number,
   prefix: string
 ): string => {
-  const text = pick(YEAR_TEXTS, personalYearNumber(facts.birthdate, year) - 1);
+  const text = yearTextOf(facts, year);
   return `${prefix}（${year}年）は「${text.label}」。${text.text}`;
 };
 
@@ -137,7 +162,123 @@ const cautionSentence = (facts: ReadingFacts, thisYear: number): string => {
   return `次に訪れる静かな充電期は${facts.caution.from}〜${facts.caution.to}年ごろ。それまでの時期は、種まきと挑戦に向いています。`;
 };
 
-/** The line the love section ends on where neither leading theme is caring. */
+/** Which of this year and next the quiet period covers, as the outlook names it. */
+const quietYearsPhrase = (
+  facts: ReadingFacts,
+  thisYear: number
+): Option.Option<string> => {
+  const now = inCaution(facts, thisYear);
+  const next = inCaution(facts, thisYear + 1);
+  if (now && next) {
+    return Option.some("ただしこの2年は、");
+  }
+  if (now) {
+    return Option.some("ただし今年は、");
+  }
+  return pipe(
+    Option.some("ただし来年は、"),
+    Option.filter(() => next)
+  );
+};
+
+/** What this year and next bring to one part of life. */
+const areaOutlook = (
+  facts: ReadingFacts,
+  thisYear: number,
+  area: OutlookArea
+): string => {
+  const texts = AREA_YEAR_TEXTS[area];
+  const yearText = (year: number): string =>
+    pick(texts, personalYearNumber(facts.birthdate, year) - 1);
+  const quiet = pipe(
+    quietYearsPhrase(facts, thisYear),
+    Option.map((when) => `${when}${AREA_QUIET_TEXTS[area]}`),
+    Option.getOrElse(() => "")
+  );
+  return `今年は${yearText(thisYear)}来年は${yearText(thisYear + 1)}${quiet}`;
+};
+
+/** The personal years that bring a tailwind, where no quiet period falls. */
+const TAILWIND_YEARS: ReadonlySet<number> = new Set([1, 8]);
+
+/** How many years the timeline of the flow section covers, from this year. */
+const TIMELINE_YEARS = 5;
+
+const timelineMark = (facts: ReadingFacts, year: number): string => {
+  if (inCaution(facts, year)) {
+    return "（静かな充電期）";
+  }
+  if (TAILWIND_YEARS.has(personalYearNumber(facts.birthdate, year))) {
+    return "（追い風）";
+  }
+  return "";
+};
+
+/** Each of the coming years with what it is for, from this year. */
+const timeline = (
+  facts: ReadingFacts,
+  thisYear: number
+): readonly ReadingPoint[] =>
+  Array.map(Array.range(thisYear, thisYear + TIMELINE_YEARS - 1), (year) => ({
+    label: `${year}年`,
+    text: `${yearTextOf(facts, year).label}${timelineMark(facts, year)}`,
+  }));
+
+/** A month of the coming twelve, counted from this month. */
+interface ComingMonth {
+  readonly year: number;
+  readonly month: number;
+  /** The personal month: the personal year and the month, added down to one. */
+  readonly number: number;
+}
+
+const comingMonths = (facts: ReadingFacts): readonly ComingMonth[] =>
+  Array.map(Array.range(0, 11), (offset) => {
+    const index = facts.today.month - 1 + offset;
+    const year = facts.today.year + Math.floor(index / 12);
+    const month = mod(index, 12) + 1;
+    return {
+      month,
+      number: mod(personalYearNumber(facts.birthdate, year) + month - 1, 9) + 1,
+      year,
+    };
+  });
+
+const monthsNamed = (
+  months: readonly ComingMonth[],
+  numbers: ReadonlySet<number>
+): string =>
+  pipe(
+    months,
+    Array.filter((month) => numbers.has(month.number)),
+    Array.map((month) => `${month.year}年${month.month}月`),
+    Array.join("、")
+  );
+
+const START_MONTHS: ReadonlySet<number> = new Set([1, 8]);
+const REST_MONTHS: ReadonlySet<number> = new Set([7]);
+
+/** Which of the coming twelve months suit starting and which suit resting. */
+const monthsOutlook = (facts: ReadingFacts): string => {
+  const months = comingMonths(facts);
+  const start = monthsNamed(months, START_MONTHS);
+  const rest = monthsNamed(months, REST_MONTHS);
+  // Any twelve months in a row hold every personal month from 1 to 9, so
+  // neither list is ever empty.
+  return `向こう12か月のうちでは、${start}が新しいことを動かすのに向いています。${rest}はペースを落として、体と予定を整えることを優先しましょう。`;
+};
+
+const strengthPoint = ({ name, scene, use }: StrengthScene): ReadingPoint => ({
+  label: name,
+  text: `${scene}${use}`,
+});
+
+const weakPoint = ({ name, when, cope }: WeakPoint): ReadingPoint => ({
+  label: name,
+  text: `${when}${cope}`,
+});
+
+/** The line the relations section ends on where neither leading theme is caring. */
 const LISTENING_NOTE =
   "人付き合いでは、相手の話を最後まで聞くだけで信頼がぐっと深まります。";
 
@@ -158,6 +299,9 @@ export const buildReading = (facts: ReadingFacts): Reading => {
   const strongText = pick(ELEMENT_TEXTS, strong);
   const weakText = pick(ELEMENT_TEXTS, weak);
   const thisYear = facts.today.year;
+  const persona = PERSONA_TEXTS[first];
+  const strongHealth = pick(ELEMENT_HEALTH_TEXTS, strong);
+  const weakHealth = pick(ELEMENT_HEALTH_TEXTS, weak);
 
   return {
     birthColor: facts.birthColor,
@@ -172,44 +316,70 @@ export const buildReading = (facts: ReadingFacts): Reading => {
     },
     sections: [
       {
-        body: `いちばんの武器は「${THEME_LABELS[first]}」。それを「${THEME_LABELS[second]}」が支えています。`,
+        body: `${persona.portrait}${PERSONA_TEXTS[second].accent}${pick(ELEMENT_TEMPERAMENTS, strong)}`,
+        key: "portrait",
+        outlook: THEME_OUTLOOK_TEXTS[first].growth,
+        points: [],
+        title: "人物像",
+      },
+      {
+        body: `いちばんの武器は「${THEME_LABELS[first]}」。それを「${THEME_LABELS[second]}」が支えています。具体的には、こんな場面で力を発揮します。`,
         key: "strength",
+        outlook: "",
         points: [
-          primary.strengths[0],
-          primary.strengths[1],
-          secondary.strengths[0],
+          ...pipe(persona.strengths, Array.map(strengthPoint)),
+          strengthPoint(PERSONA_TEXTS[second].strengths[0]),
         ],
         title: "強み",
       },
       {
-        body: `${primary.shadow}また、${THEME_TEXTS[last].lack}生まれ持った気の中では${weakText.weak}が少なめなので、意識して取り入れるとバランスが整います。`,
+        body: `${primary.shadow}また、${THEME_TEXTS[last].lack}生まれ持った気の中では${weakText.weak}が少なめなので、意識して取り入れるとバランスが整います。とくに出やすいのは次の二つです。`,
         key: "weakness",
-        points: [],
-        title: "気をつけたいこと",
+        outlook: "",
+        points: pipe(persona.weakPoints, Array.map(weakPoint)),
+        title: "弱みと付き合い方",
       },
       {
         body: `${primary.work}${secondary.workSub}`,
         key: "work",
+        outlook: areaOutlook(facts, thisYear, "work"),
         points: [],
         title: "仕事",
       },
       {
-        body: `${primary.love}${listeningNoteFor(first, second)}`,
+        body: primary.love,
         key: "love",
+        outlook: areaOutlook(facts, thisYear, "love"),
         points: [],
-        title: "恋愛・人間関係",
+        title: "恋愛",
+      },
+      {
+        body: `${THEME_OUTLOOK_TEXTS[first].relations}${listeningNoteFor(first, second)}`,
+        key: "relations",
+        outlook: areaOutlook(facts, thisYear, "relations"),
+        points: [],
+        title: "人間関係",
       },
       {
         body: primary.money,
         key: "money",
+        outlook: areaOutlook(facts, thisYear, "money"),
         points: [],
         title: "お金",
       },
       {
+        body: `${strongHealth.strong}${weakHealth.weak}`,
+        key: "health",
+        outlook: areaOutlook(facts, thisYear, "health"),
+        points: [],
+        title: "健康",
+      },
+      {
         body: `${yearSentence(facts, thisYear, "今年")}${yearSentence(facts, thisYear + 1, "来年")}${cautionSentence(facts, thisYear)}`,
         key: "flow",
-        points: [],
-        title: "今年と来年の運気",
+        outlook: monthsOutlook(facts),
+        points: timeline(facts, thisYear),
+        title: "これからの運気",
       },
     ],
     title: `${THEME_LABELS[first]} × ${THEME_LABELS[second]}`,

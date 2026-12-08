@@ -49,7 +49,7 @@ describe(runAllFortunes, () => {
     ).toStrictEqual(Option.some(9));
   });
 
-  it("should build the six sections in order when the reading is made", () => {
+  it("should build the nine sections in order when the reading is made", () => {
     expect(
       pipe(
         runAllFortunes(INPUT),
@@ -61,7 +61,17 @@ describe(runAllFortunes, () => {
         )
       )
     ).toStrictEqual(
-      Option.some(["strength", "weakness", "work", "love", "money", "flow"])
+      Option.some([
+        "portrait",
+        "strength",
+        "weakness",
+        "work",
+        "love",
+        "relations",
+        "money",
+        "health",
+        "flow",
+      ])
     );
   });
 

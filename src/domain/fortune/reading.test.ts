@@ -65,7 +65,14 @@ const readingTextOf = (reading: Reading): string =>
       reading.essence,
       ...pipe(
         reading.sections,
-        Array.flatMap((section) => [section.body, ...section.points])
+        Array.flatMap((section) => [
+          section.body,
+          section.outlook,
+          ...pipe(
+            section.points,
+            Array.flatMap((point) => [point.label, point.text])
+          ),
+        ])
       ),
     ],
     ""
@@ -150,7 +157,7 @@ describe(buildReading, () => {
     );
   });
 
-  it("should end the love section with the listening note when neither leading theme is care", () => {
+  it("should end the relations section with the listening note when neither leading theme is care", () => {
     const reading = buildReading({
       ...factsWith(LATER_CAUTION),
       themes: [
@@ -158,12 +165,12 @@ describe(buildReading, () => {
         { score: 4, theme: "insight" },
       ],
     });
-    expect(bodyOf(reading, "love")).toContain("相手の話を最後まで聞く");
+    expect(bodyOf(reading, "relations")).toContain("相手の話を最後まで聞く");
   });
 
   it("should leave out the listening note when a leading theme is care", () => {
     expect(
-      bodyOf(buildReading(factsWith(LATER_CAUTION)), "love")
+      bodyOf(buildReading(factsWith(LATER_CAUTION)), "relations")
     ).not.toContain("相手の話を最後まで聞く");
   });
 
