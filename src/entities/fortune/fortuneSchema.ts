@@ -1,62 +1,41 @@
 import { z } from "zod";
 
+/** ふりがな（ひらがな・カタカナ・ローマ字のいずれか） */
+const kanaPattern = /^([ぁ-ゖァ-ヺー]+|[A-Za-z]+)$/;
+
+const optionalKana = z
+	.string()
+	.trim()
+	.max(20, { message: "20文字以内で入力してください" })
+	.refine((v) => v === "" || kanaPattern.test(v), {
+		message: "ひらがな・カタカナ・ローマ字のどれかで入力してください",
+	});
+
 /**
  * フォーム入力用のバリデーションスキーマ
+ * 入力は 姓・名・生年月日 のみ（ふりがなは数秘術の名前数のための任意項目）
  */
-export const fortuneFormSchema = z.object({
-	name: z
-		.string()
-		.min(1, { message: "名前を入力してください" })
-		.max(50, { message: "名前は50文字以内で入力してください" }),
-	birthYear: z
-		.string()
-		.regex(/^\d{4}$/, { message: "西暦4桁で入力してください" })
-		.refine(
-			(val) => {
-				const year = Number.parseInt(val);
-				const currentYear = new Date().getFullYear();
-				return year >= 1900 && year <= currentYear;
-			},
-			{ message: "1900年から現在までの年を入力してください" },
-		),
-	birthMonth: z
-		.string()
-		.regex(/^(0?[1-9]|1[0-2])$/, { message: "1〜12の月を入力してください" }),
-	birthDay: z.string().regex(/^(0?[1-9]|[12]\d|3[01])$/, {
-		message: "1〜31の日を入力してください",
-	}),
-});
-
-/**
- * API リクエスト用のバリデーションスキーマ
- */
-export const fortuneRequestSchema = z.object({
-	name: z.string().min(1),
-	birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-});
-
-/**
- * 占い結果の個別項目のスキーマ
- */
-const fortuneResultSchema = z.object({
-	title: z.string(),
-	content: z.string(),
-});
-
-/**
- * API レスポンス用のバリデーションスキーマ
- */
-export const fortuneResponseSchema = z.object({
-	results: z.object({
-		westernAstrology: fortuneResultSchema,
-		numerology: fortuneResultSchema,
-		fourPillars: fortuneResultSchema,
-		nineStars: fortuneResultSchema,
-		moonStation: fortuneResultSchema,
-		sixStars: fortuneResultSchema,
-		zeroScience: fortuneResultSchema,
-		calendar: fortuneResultSchema,
-		nameReading: fortuneResultSchema,
-		soundSpirit: fortuneResultSchema,
-	}),
-});
+export const fortuneFormSchema = z
+	.object({
+		sei: z
+			.string()
+			.trim()
+			.min(1, { message: "姓を入力してください" })
+			.max(10, { message: "姓は10文字以内で入力してください" }),
+		mei: z
+			.string()
+			.trim()
+			.min(1, { message: "名を入力してください" })
+			.max(10, { message: "名は10文字以内で入力してください" }),
+		birthdate: z
+			.string()
+			.regex(/^\d{4}-\d{2}-\d{2}$/, { message: "生年月日を選んでください" }),
+		seiKana: optionalKana,
+		meiKana: optionalKana,
+		/** 辞書にない字の画数（字 → 画数の文字列） */
+		strokes: z.record(z.string(), z.string()),
+	})
+	.refine((v) => (v.seiKana === "") === (v.meiKana === ""), {
+		message: "ふりがなは姓・名の両方を入力してください",
+		path: ["meiKana"],
+	});
