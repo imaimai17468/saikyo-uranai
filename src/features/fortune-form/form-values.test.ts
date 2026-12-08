@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   birthdateValue,
   dayChoices,
-  EMPTY_VALUES,
   formProblems,
   messageFor,
   shownProblems,
@@ -14,6 +13,15 @@ import {
 import type { FormField, FormValues } from "./form-values.ts";
 
 const TODAY = { day: 8, month: 12, year: 2026 };
+
+const EMPTY_VALUES: FormValues = {
+  day: "",
+  mei: "",
+  month: "",
+  sei: "",
+  strokes: {},
+  year: "",
+};
 
 const FILLED: FormValues = {
   ...EMPTY_VALUES,
@@ -103,10 +111,26 @@ describe(formProblems, () => {
   );
 
   it("should name each character still missing a count when the form is sent", () => {
-    expect(messageFor(formProblems(UNKNOWN, TODAY), "strokes")).toBe(
-      "「𠮷」の画数を入力してください"
-    );
+    expect(
+      messageFor(formProblems({ ...UNKNOWN, mei: "𠮷髙" }, TODAY), "strokes")
+    ).toBe("「𠮷・髙」の画数を入力してください");
   });
+
+  it.each<readonly [FormValues, FormField, string]>([
+    [EMPTY_VALUES, "sei", "姓を入力してください"],
+    [EMPTY_VALUES, "mei", "名を入力してください"],
+    [EMPTY_VALUES, "birthdate", "生年月日を選んでください"],
+    [
+      { ...FILLED, year: "2027" },
+      "birthdate",
+      "1900年1月1日から今日までの生年月日を選んでください",
+    ],
+  ])(
+    "should tell %o at %s %s when the form is sent",
+    (values, field, message) => {
+      expect(messageFor(formProblems(values, TODAY), field)).toBe(message);
+    }
+  );
 });
 
 describe(shownProblems, () => {

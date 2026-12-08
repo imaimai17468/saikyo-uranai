@@ -4,6 +4,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import {
+  loadReadingPage,
   readingPageProps,
   readingPagePropsToday,
 } from "./reading-page.server.ts";
@@ -29,6 +30,14 @@ describe(readingPageProps, () => {
     [{}, "姓・名・生年月日を入力してください"],
     [{ ...VALID, sei: "  " }, "姓・名・生年月日を入力してください"],
     [{ ...VALID, mei: "" }, "姓・名・生年月日を入力してください"],
+    [
+      { birthdate: "1990-01-15", mei: "太郎" },
+      "姓・名・生年月日を入力してください",
+    ],
+    [
+      { ...VALID, mei: "一二三四五六七八九十", sei: "一二三四五六七八九十" },
+      "reading",
+    ],
     [
       { ...VALID, birthdate: "1990-02-30" },
       "姓・名・生年月日を入力してください",
@@ -57,6 +66,13 @@ describe(readingPageProps, () => {
     }
   );
 
+  it("should hand the page the name and the birthdate when the reading is shown", () => {
+    const props = readingPageProps(VALID, TODAY);
+    expect(
+      props.kind === "reading" && [props.sei, props.mei, props.birthdate]
+    ).toStrictEqual(["山田", "太郎", { day: 15, month: 1, year: 1990 }]);
+  });
+
   it("should trim the names when they carry spaces", () => {
     const props = readingPageProps({ ...VALID, sei: " 山田 " }, TODAY);
     expect(props.kind === "reading" && props.sei).toBe("山田");
@@ -83,6 +99,18 @@ describe(readingPagePropsToday, () => {
           ...VALID,
           birthdate: "2026-12-08",
         });
+
+        expect(props.kind).toBe("reading");
+      })
+  );
+});
+
+describe(loadReadingPage, () => {
+  it.effect(
+    "should show the reading when the query names a past birthdate",
+    () =>
+      Effect.gen(function* () {
+        const props = yield* Effect.promise(() => loadReadingPage(VALID));
 
         expect(props.kind).toBe("reading");
       })

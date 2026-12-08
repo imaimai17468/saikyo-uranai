@@ -1,5 +1,4 @@
 import { Label } from "@/shared/ui/label";
-import { SELECT_CLASS } from "./select-class.ts";
 
 export type BirthdatePart = "year" | "month" | "day";
 
@@ -37,7 +36,7 @@ export const PartSelect = ({
       onChange={(event) => {
         onBirthdateChange(part, event.target.value);
       }}
-      className={SELECT_CLASS}
+      className="h-11 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-destructive"
     >
       <option value="">{blank}</option>
       {choices.map((choice) => (

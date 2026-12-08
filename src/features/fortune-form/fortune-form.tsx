@@ -9,7 +9,6 @@ import { FieldMessage } from "./field-message.tsx";
 import type { FormPageProps } from "./form-page.server.ts";
 import {
   birthdateValue,
-  EMPTY_VALUES,
   formProblems,
   messageFor,
   shownProblems,
@@ -19,6 +18,15 @@ import {
 import type { FormValues } from "./form-values.ts";
 import { checkAfterPause } from "./pause-timer.ts";
 import { StrokeCard } from "./stroke-card.tsx";
+
+const EMPTY_VALUES: FormValues = {
+  day: "",
+  mei: "",
+  month: "",
+  sei: "",
+  strokes: {},
+  year: "",
+};
 
 /** How long typing has to pause after a commit before the name is checked for unknown characters. */
 const UNKNOWN_CHAR_CHECK_DELAY_MS = 800;

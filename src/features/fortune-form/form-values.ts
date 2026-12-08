@@ -33,15 +33,6 @@ export interface FormValues {
   readonly strokes: Readonly<Record<string, string>>;
 }
 
-export const EMPTY_VALUES: FormValues = {
-  day: "",
-  mei: "",
-  month: "",
-  sei: "",
-  strokes: {},
-  year: "",
-};
-
 export type FormField = "sei" | "mei" | "birthdate" | "strokes";
 
 export interface FormProblem {
@@ -69,22 +60,20 @@ export const birthdateValue = (values: FormValues): string =>
 export const yearChoices = (today: SimpleDate): readonly number[] =>
   Array.reverse(Array.range(EARLIEST_BIRTHDATE.year, today.year));
 
-/** A leap year, so that 29 February stays on offer before a year is chosen. */
-const ANY_LEAP_YEAR = 2000;
-
-/** The days the day select offers for the chosen year and month. */
-export const dayChoices = (year: string, month: string): readonly number[] => {
-  const date = {
-    month: Number(month) || 1,
-    year: Number(year) || ANY_LEAP_YEAR,
-  };
-  return pipe(
+/**
+ * The days the day select offers for the chosen year and month, every day up
+ * to 31 before a month is chosen. A year not yet chosen reads as year 0, a
+ * leap year, so 29 February stays on offer.
+ */
+export const dayChoices = (year: string, month: string): readonly number[] =>
+  pipe(
     Array.range(1, 31),
     Array.filter(
-      (day) => String.isEmpty(month) || isValidDate({ ...date, day })
+      (day) =>
+        String.isEmpty(month) ||
+        isValidDate({ day, month: Number(month), year: Number(year) })
     )
   );
-};
 
 type Override = readonly [string, number];
 

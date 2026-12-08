@@ -1,4 +1,4 @@
-import { Effect, Layer, Option, pipe, Record, String } from "effect";
+import { Effect, Function, Layer, Option, pipe, Record, String } from "effect";
 import { todayInJst } from "@/data/today.ts";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { parseIsoDate } from "@/domain/fortune/core/date.ts";
@@ -7,6 +7,7 @@ import { parseStrokeOverrides } from "@/domain/fortune/methods/seimei/strokes.ts
 import type { Reading } from "@/domain/fortune/reading.ts";
 import { runAllFortunes } from "@/domain/fortune/run-all.ts";
 import { makeRunHandler } from "@/shared/infrastructure/runtime.ts";
+import { REFUSALS } from "./reading-page.content.ts";
 
 /** The query string the form sends: `sei`, `mei`, `birthdate` and `strokes`. */
 export type ReadingQuery = Readonly<Record<string, string>>;
@@ -32,6 +33,8 @@ const refused = (message: string): InputRefused => ({
   message,
 });
 
+const UNREADABLE = refused(REFUSALS.unreadable);
+
 const textOf = (query: ReadingQuery, key: string): string =>
   pipe(
     Record.get(query, key),
@@ -48,15 +51,13 @@ export const readingPageProps = (
   const mei = textOf(query, "mei");
   const birthdate = parseIsoDate(textOf(query, "birthdate"));
   if (String.isEmpty(sei) || String.isEmpty(mei) || Option.isNone(birthdate)) {
-    return refused("姓・名・生年月日を入力してください");
+    return refused(REFUSALS.missing);
   }
   if (sei.length > MAX_NAME_LENGTH || mei.length > MAX_NAME_LENGTH) {
-    return refused(
-      `姓・名はそれぞれ${MAX_NAME_LENGTH}文字以内で入力してください`
-    );
+    return refused(REFUSALS.tooLong);
   }
   if (!isBirthdateInRange(birthdate.value, today)) {
-    return refused("1900年1月1日から今日までの生年月日を入力してください");
+    return refused(REFUSALS.outOfRange);
   }
   return pipe(
     runAllFortunes({
@@ -66,19 +67,14 @@ export const readingPageProps = (
       strokeOverrides: parseStrokeOverrides(textOf(query, "strokes")),
       today,
     }),
-    Option.match({
-      onNone: () =>
-        refused(
-          "この生年月日では鑑定できませんでした。別の日付でお試しください"
-        ),
-      onSome: (report): ReadingShown => ({
-        birthdate: report.birthdate,
-        kind: "reading",
-        mei: report.mei,
-        reading: report.reading,
-        sei: report.sei,
-      }),
-    })
+    Option.map((report): ReadingPageProps => ({
+      birthdate: report.birthdate,
+      kind: "reading",
+      mei: report.mei,
+      reading: report.reading,
+      sei: report.sei,
+    })),
+    Option.getOrElse(Function.constant(UNREADABLE))
   );
 };
 
