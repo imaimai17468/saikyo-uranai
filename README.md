@@ -51,7 +51,7 @@ src/
 │   └── input.ts     # フォームと結果ページが共有する入力の検証
 ├── data/         # どの機能にも属さない読み取り（今日の日付を Effect の Clock から読む）
 └── shared/       # 業務を知らないもの
-    ├── ui/              # shadcn/ui の部品（直下）と、自分で書いた共通の部品（page-title/）
+    ├── ui/              # shadcn/ui の部品
     ├── lib/             # 業務を知らない小さな処理（レスポンスヘッダー、クラス名の結合）
     ├── infrastructure/  # リクエストの実行環境（makeRunHandler）とエラーの報告
     └── testing/         # どこか 1 か所に属さないテスト用の道具

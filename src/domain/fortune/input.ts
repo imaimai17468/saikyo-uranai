@@ -8,7 +8,7 @@ import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { compareDate } from "@/domain/fortune/core/date.ts";
 
 /** The most characters each of the family and the given name takes. */
-export const MAX_NAME_LENGTH = 10;
+const MAX_NAME_LENGTH = 10;
 
 /** The earliest birthdate the calculations are checked for. */
 export const EARLIEST_BIRTHDATE: SimpleDate = { day: 1, month: 1, year: 1900 };
