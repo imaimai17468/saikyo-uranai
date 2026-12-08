@@ -1,8 +1,11 @@
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
+import { pick } from "@/domain/fortune/core/pick.ts";
 import type { Reading } from "@/domain/fortune/reading.ts";
-import { birthdateLabel } from "./birthdate-label.ts";
 import { FormLink } from "./form-link.tsx";
 import { LuckyList } from "./lucky-list.tsx";
+import { NumberedSection } from "./numbered-section.tsx";
+import { NUMERALS } from "./numerals.content.ts";
+import { ReadingHero } from "./reading-hero.tsx";
 
 interface ReadingViewProps {
   readonly sei: string;
@@ -11,76 +14,47 @@ interface ReadingViewProps {
   readonly reading: Reading;
 }
 
-/** The reading: who it is for, the birth colour, the essence and each section. */
+/** The reading: the sheet at the top, then each section in turn. */
 export const ReadingView = ({
   sei,
   mei,
   birthdate,
   reading,
 }: ReadingViewProps) => (
-  <div className="mx-auto flex w-full max-w-2xl flex-col gap-12 pb-16">
-    <section aria-label="あなたの本質" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {sei} {mei} さん
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {birthdateLabel(birthdate)}
-        </p>
-      </div>
-      <div className="flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="size-12 shrink-0 rounded-full border bg-(--swatch)"
-          style={{ "--swatch": reading.birthColor.hex }}
+  <div className="mx-auto flex w-full max-w-2xl flex-col gap-14 pb-16">
+    <ReadingHero sei={sei} mei={mei} birthdate={birthdate} reading={reading} />
+
+    <div className="flex flex-col gap-12">
+      {reading.sections.map((section, index) => (
+        <NumberedSection
+          key={section.key}
+          numeral={pick(NUMERALS, index)}
+          title={section.title}
+        >
+          <p className="leading-loose">{section.body}</p>
+          {section.points.length > 0 && (
+            <ul className="flex flex-col gap-2 border-l border-border pl-4">
+              {section.points.map((point) => (
+                <li key={point} className="leading-relaxed">
+                  {point}
+                </li>
+              ))}
+            </ul>
+          )}
+        </NumberedSection>
+      ))}
+      <NumberedSection
+        numeral={pick(NUMERALS, reading.sections.length)}
+        title="ラッキー"
+      >
+        <LuckyList
+          colorName={reading.lucky.colorName}
+          colorHex={reading.lucky.colorHex}
+          number={reading.lucky.number}
+          item={reading.lucky.item}
         />
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground">あなたの誕生日カラー</p>
-          <p className="text-lg font-semibold">{reading.birthColor.name}</p>
-          <p className="text-sm text-muted-foreground">
-            {reading.birthColor.message}
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-col gap-3">
-        <p className="text-muted-foreground">{reading.catchphrase}</p>
-        <h2 className="text-2xl font-semibold tracking-tight text-balance">
-          {reading.title}
-        </h2>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {reading.keywords.map((keyword) => (
-            <li key={keyword}>#{keyword}</li>
-          ))}
-        </ul>
-        <p className="leading-loose">{reading.essence}</p>
-      </div>
-    </section>
-
-    {reading.sections.map((section) => (
-      <section key={section.key} className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{section.title}</h2>
-        <p className="leading-loose">{section.body}</p>
-        {section.points.length > 0 && (
-          <ul className="flex list-disc flex-col gap-1 pl-5">
-            {section.points.map((point) => (
-              <li key={point} className="leading-relaxed">
-                {point}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    ))}
-
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">ラッキー</h2>
-      <LuckyList
-        colorName={reading.lucky.colorName}
-        colorHex={reading.lucky.colorHex}
-        number={reading.lucky.number}
-        item={reading.lucky.item}
-      />
-    </section>
+      </NumberedSection>
+    </div>
 
     <div className="flex justify-center">
       <FormLink>別の人を占う</FormLink>

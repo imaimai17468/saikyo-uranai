@@ -17,9 +17,9 @@ export const RootLayout = ({ children }: { readonly children: ReactNode }) => (
     disableTransitionOnChange
   >
     <TooltipProvider>
-      <div className="flex min-h-dvh flex-col gap-16 antialiased">
+      <div className="flex min-h-dvh flex-col gap-6 antialiased sm:gap-10">
         <Header />
-        <main className="flex w-full flex-1 justify-center px-6 md:px-4">
+        <main className="flex w-full flex-1 justify-center px-4 sm:px-6">
           <div className="container">{children}</div>
         </main>
       </div>

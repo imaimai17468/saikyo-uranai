@@ -1,6 +1,5 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/shared/ui/button";
@@ -41,15 +40,22 @@ export const ModeToggle = () => {
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="icon"
       onClick={toggleTheme}
       aria-disabled={!mounted}
       className="min-h-11 min-w-11 aria-disabled:pointer-events-none"
       aria-label={ariaLabel}
     >
-      <Sun className="size-5 scale-100 rotate-0 opacity-100 transition dark:scale-75 dark:-rotate-90 dark:opacity-0" />
-      <Moon className="absolute size-5 scale-75 rotate-90 opacity-0 transition dark:scale-100 dark:rotate-0 dark:opacity-100" />
+      <span aria-hidden="true" className="font-display text-lg dark:hidden">
+        昼
+      </span>
+      <span
+        aria-hidden="true"
+        className="hidden font-display text-lg dark:inline"
+      >
+        夜
+      </span>
     </Button>
   );
 };
