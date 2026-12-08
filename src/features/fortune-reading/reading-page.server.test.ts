@@ -12,6 +12,8 @@ import type { ReadingPageProps, ReadingQuery } from "./reading-page.server.ts";
 
 const TODAY = { day: 8, month: 12, year: 2026 };
 
+const SITE = "https://example.com/";
+
 const VALID: ReadingQuery = {
   birthdate: "1990-01-15",
   mei: "太郎",
@@ -72,23 +74,41 @@ describe(readingPageProps, () => {
   ])(
     "should answer %o with %s when it is read on 2026-12-08",
     (query, expected) => {
-      expect(kindOf(readingPageProps(query, TODAY))).toBe(expected);
+      expect(kindOf(readingPageProps(query, TODAY, SITE))).toBe(expected);
     }
   );
 
   it("should hand the page the name and the birthdate when the reading is shown", () => {
-    const props = readingPageProps(VALID, TODAY);
+    const props = readingPageProps(VALID, TODAY, SITE);
     expect(
       props.kind === "reading" && [props.sei, props.mei, props.birthdate]
     ).toStrictEqual(["山田", "太郎", { day: 15, month: 1, year: 1990 }]);
   });
 
+  it("should share the site's top page and no name when the reading is shown", () => {
+    const props = readingPageProps(VALID, TODAY, SITE);
+    expect(
+      props.kind === "reading" && [
+        props.share.url,
+        props.share.text.includes("山田"),
+      ]
+    ).toStrictEqual([SITE, false]);
+  });
+
+  it("should share the title of the reading it hands the page when the reading is shown", () => {
+    const props = readingPageProps(VALID, TODAY, SITE);
+    expect(
+      props.kind === "reading" && props.share.text.includes(props.reading.title)
+    ).toBeTruthy();
+  });
+
   it("should read the stroke overrides when the name holds an unknown character", () => {
     const withOverride = readingPageProps(
       { ...VALID, mei: "𠮷男", strokes: "𠮷:6" },
-      TODAY
+      TODAY,
+      SITE
     );
-    const without = readingPageProps({ ...VALID, mei: "𠮷男" }, TODAY);
+    const without = readingPageProps({ ...VALID, mei: "𠮷男" }, TODAY, SITE);
     expect(withOverride).not.toStrictEqual(without);
   });
 });
@@ -100,10 +120,13 @@ describe(readingPagePropsToday, () => {
       Effect.gen(function* () {
         // 2026-12-07T15:00:00Z is midnight JST on 2026-12-08.
         yield* TestClock.setTime(1_796_655_600_000);
-        const props = yield* readingPagePropsToday({
-          ...VALID,
-          birthdate: "2026-12-08",
-        });
+        const props = yield* readingPagePropsToday(
+          {
+            ...VALID,
+            birthdate: "2026-12-08",
+          },
+          SITE
+        );
 
         expect(props.kind).toBe("reading");
       })
@@ -112,12 +135,17 @@ describe(readingPagePropsToday, () => {
 
 describe(loadReadingPage, () => {
   it.effect(
-    "should show the reading when the query names a past birthdate",
+    "should share the top page of the host that served the request when the query names a past birthdate",
     () =>
       Effect.gen(function* () {
-        const props = yield* Effect.promise(() => loadReadingPage(VALID));
+        const props = yield* Effect.promise(() =>
+          loadReadingPage(
+            VALID,
+            "https://example.com/result?sei=%E5%B1%B1%E7%94%B0"
+          )
+        );
 
-        expect(props.kind).toBe("reading");
+        expect(props.kind === "reading" && props.share.url).toBe(SITE);
       })
   );
 });
