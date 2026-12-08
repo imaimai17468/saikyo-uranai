@@ -2,7 +2,8 @@ import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import type { Reading } from "@/domain/fortune/reading.ts";
 import { birthdateLabel } from "./birthdate-label.ts";
 
-interface ReadingHeroProps {
+/** Who a reading is for, and the reading. */
+export interface ReadingSheetProps {
   readonly sei: string;
   readonly mei: string;
   readonly birthdate: SimpleDate;
@@ -18,7 +19,7 @@ export const ReadingHero = ({
   mei,
   birthdate,
   reading,
-}: ReadingHeroProps) => (
+}: ReadingSheetProps) => (
   <section
     aria-label="あなたの本質"
     className="flex flex-col gap-8 rounded-sm border border-border bg-card px-6 py-8 sm:px-10 sm:py-10"
