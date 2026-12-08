@@ -1,27 +1,37 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 import { isBirthdateInRange, nameProblem } from "./input.ts";
-import type { NameField } from "./input.ts";
+import type { NameProblem } from "./input.ts";
 
 const TODAY = { day: 8, month: 12, year: 2026 };
 
 describe(nameProblem, () => {
-  it.each<readonly [NameField, string, Option.Option<string>]>([
-    ["sei", "", Option.some("姓を入力してください")],
-    ["mei", "  ", Option.some("名を入力してください")],
-    [
-      "sei",
-      "一二三四五六七八九十壱",
-      Option.some("姓は10文字以内で入力してください"),
-    ],
-    ["mei", "一二三四五六七八九十", Option.none()],
-    ["sei", " 山田 ", Option.none()],
-  ])(
-    "should answer %s %j with %o when the name is read",
-    (field, value, expected) => {
-      expect(nameProblem(field, value)).toStrictEqual(expected);
-    }
-  );
+  it.each<readonly [string, Option.Option<NameProblem>]>([
+    ["", Option.some("missing")],
+    ["山田", Option.none()],
+    ["佐々木", Option.none()],
+    ["々", Option.none()],
+    ["𠮷", Option.none()],
+    // 葛 followed by the variation selector U+E0100.
+    ["葛\u{E0100}", Option.none()],
+    ["一二三四五六七八九十", Option.none()],
+    ["一二三四五六七八九十壱", Option.some("tooLong")],
+    // Ten characters, two of them written with a variation selector.
+    ["葛\u{E0100}葛\u{E0100}三四五六七八九十", Option.none()],
+    ["やまだ", Option.some("notKanji")],
+    ["ヤマダ", Option.some("notKanji")],
+    ["ｶﾀｶﾅ", Option.some("notKanji")],
+    ["Yamada", Option.some("notKanji")],
+    ["山田1", Option.some("notKanji")],
+    ["山・田", Option.some("notKanji")],
+    ["山田 ", Option.some("notKanji")],
+    ["山　田", Option.some("notKanji")],
+    [" ", Option.some("notKanji")],
+    ["山ヶ田", Option.some("notKanji")],
+    ["\u{E0100}", Option.some("notKanji")],
+  ])("should answer %j with %o when the name is read", (value, expected) => {
+    expect(nameProblem(value)).toStrictEqual(expected);
+  });
 });
 
 describe(isBirthdateInRange, () => {

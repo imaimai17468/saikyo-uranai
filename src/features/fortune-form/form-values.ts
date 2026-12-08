@@ -21,6 +21,11 @@ import {
   parseStrokeCount,
   serializeStrokeOverrides,
 } from "@/domain/fortune/methods/seimei/strokes.ts";
+import {
+  BIRTHDATE_MESSAGES,
+  NAME_MESSAGES,
+  STROKES_MESSAGE,
+} from "./form.content.ts";
 
 export interface FormValues {
   readonly sei: string;
@@ -33,7 +38,7 @@ export interface FormValues {
   readonly strokes: Readonly<Record<string, string>>;
 }
 
-export type FormField = "sei" | "mei" | "birthdate" | "strokes";
+export type FormField = NameField | "birthdate" | "strokes";
 
 export interface FormProblem {
   readonly field: FormField;
@@ -107,14 +112,10 @@ const birthdateProblem = (
   today: SimpleDate
 ): Option.Option<FormProblem> =>
   Option.match(birthdateOf(values), {
-    onNone: () => Option.some(problem("birthdate")("生年月日を選んでください")),
+    onNone: () => Option.some(problem("birthdate")(BIRTHDATE_MESSAGES.missing)),
     onSome: (date) =>
       pipe(
-        Option.some(
-          problem("birthdate")(
-            "1900年1月1日から今日までの生年月日を選んでください"
-          )
-        ),
+        Option.some(problem("birthdate")(BIRTHDATE_MESSAGES.outOfRange)),
         Option.filter(() => !isBirthdateInRange(date, today))
       ),
   });
@@ -129,12 +130,21 @@ const strokesProblem = (values: FormValues): Option.Option<FormProblem> => {
       onNonEmpty: (missing) =>
         Option.some(
           problem("strokes")(
-            `「${Array.join(missing, "・")}」の画数を入力してください`
+            `「${Array.join(missing, "・")}」${STROKES_MESSAGE}`
           )
         ),
     })
   );
 };
+
+const nameFieldProblem = (
+  field: NameField,
+  value: string
+): Option.Option<FormProblem> =>
+  pipe(
+    nameProblem(value),
+    Option.map((kind) => problem(field)(NAME_MESSAGES[kind]))
+  );
 
 /** Everything that keeps the form from sending, as of `today`. */
 export const formProblems = (
@@ -142,22 +152,82 @@ export const formProblems = (
   today: SimpleDate
 ): readonly FormProblem[] =>
   Array.getSomes([
-    pipe(nameProblem("sei", values.sei), Option.map(problem("sei"))),
-    pipe(nameProblem("mei", values.mei), Option.map(problem("mei"))),
+    nameFieldProblem("sei", values.sei),
+    nameFieldProblem("mei", values.mei),
     birthdateProblem(values, today),
     strokesProblem(values),
   ]);
 
-/** The problems to show: none until the form has been sent once. */
-export const shownProblems = (
-  submitted: boolean,
-  values: FormValues,
-  today: SimpleDate
-): readonly FormProblem[] => {
-  if (!submitted) {
-    return [];
+export type NameField = "sei" | "mei";
+
+/**
+ * The names as they stood when last checked: after a pause in typing with no
+ * IME composing, when a name field lost focus, or when the form was sent.
+ */
+export interface CheckedNames {
+  readonly sei: string;
+  readonly mei: string;
+}
+
+/** The name field an event came from, or "none" for any other element. */
+export const nameFieldOf = (target: EventTarget): NameField | "none" => {
+  if (
+    target instanceof HTMLInputElement &&
+    (target.name === "sei" || target.name === "mei")
+  ) {
+    return target.name;
   }
-  return formProblems(values, today);
+  return "none";
+};
+
+export const UNCHECKED_NAMES: CheckedNames = { mei: "", sei: "" };
+
+/** What the form knows when it decides which problems to show. */
+export interface FormView {
+  readonly values: FormValues;
+  readonly checked: CheckedNames;
+  /** Whether the form has been sent once. */
+  readonly submitted: boolean;
+  /** The name field an IME is composing in, if any. */
+  readonly composing: NameField | "none";
+  readonly today: SimpleDate;
+}
+
+/**
+ * The problems to show. A name is judged as it stood when last checked, and
+ * nothing is said about the one an IME is composing in; that it is missing
+ * waits for the form to be sent. The rest wait for the form to be sent.
+ */
+export const shownProblems = ({
+  values,
+  checked,
+  submitted,
+  composing,
+  today,
+}: FormView): readonly FormProblem[] => {
+  const names = pipe(
+    ["sei", "mei"] satisfies readonly NameField[],
+    Array.flatMap((field) =>
+      pipe(
+        nameProblem(checked[field]),
+        Option.filter(
+          (kind) => field !== composing && (submitted || kind !== "missing")
+        ),
+        Option.map((kind) => problem(field)(NAME_MESSAGES[kind])),
+        Option.toArray
+      )
+    )
+  );
+  if (!submitted) {
+    return names;
+  }
+  return [
+    ...names,
+    ...Array.getSomes([
+      birthdateProblem(values, today),
+      strokesProblem(values),
+    ]),
+  ];
 };
 
 /** The message to show under `field`, or null where it has none. */

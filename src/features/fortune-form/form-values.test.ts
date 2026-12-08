@@ -4,13 +4,15 @@ import {
   dayChoices,
   formProblems,
   messageFor,
+  nameFieldOf,
   shownProblems,
   strokeOverridesOf,
   strokesValue,
+  UNCHECKED_NAMES,
   unknownCharsIn,
   yearChoices,
 } from "./form-values.ts";
-import type { FormField, FormValues } from "./form-values.ts";
+import type { FormField, FormValues, FormView } from "./form-values.ts";
 
 const TODAY = { day: 8, month: 12, year: 2026 };
 
@@ -117,8 +119,14 @@ describe(formProblems, () => {
   });
 
   it.each<readonly [FormValues, FormField, string]>([
-    [EMPTY_VALUES, "sei", "姓を入力してください"],
-    [EMPTY_VALUES, "mei", "名を入力してください"],
+    [EMPTY_VALUES, "sei", "入力してください"],
+    [EMPTY_VALUES, "mei", "入力してください"],
+    [{ ...FILLED, sei: "やまだ" }, "sei", "漢字で入力してください"],
+    [
+      { ...FILLED, mei: "一二三四五六七八九十壱" },
+      "mei",
+      "10字以内にしてください",
+    ],
     [EMPTY_VALUES, "birthdate", "生年月日を選んでください"],
     [
       { ...FILLED, year: "2027" },
@@ -134,11 +142,107 @@ describe(formProblems, () => {
 });
 
 describe(shownProblems, () => {
+  it.each<readonly [string, FormView, readonly FormField[]]>([
+    [
+      "nothing before anything is checked",
+      {
+        checked: UNCHECKED_NAMES,
+        composing: "none",
+        submitted: false,
+        today: TODAY,
+        values: EMPTY_VALUES,
+      },
+      [],
+    ],
+    [
+      "nothing while an IME composes a name not yet checked",
+      {
+        checked: UNCHECKED_NAMES,
+        composing: "none",
+        submitted: false,
+        today: TODAY,
+        values: { ...EMPTY_VALUES, sei: "やまだ" },
+      },
+      [],
+    ],
+    [
+      "the checked family name in kana",
+      {
+        checked: { mei: "", sei: "やまだ" },
+        composing: "none",
+        submitted: false,
+        today: TODAY,
+        values: { ...EMPTY_VALUES, sei: "やまだ" },
+      },
+      ["sei"],
+    ],
+    [
+      "the checked given name in latin letters",
+      {
+        checked: { mei: "Taro", sei: "山田" },
+        composing: "none",
+        submitted: false,
+        today: TODAY,
+        values: { ...EMPTY_VALUES, mei: "Taro", sei: "山田" },
+      },
+      ["mei"],
+    ],
+    [
+      "nothing for the name an IME is composing in, though its last check found kana",
+      {
+        checked: { mei: "太郎", sei: "やまだ" },
+        composing: "sei",
+        submitted: true,
+        today: TODAY,
+        values: { ...FILLED, sei: "やまだ" },
+      },
+      [],
+    ],
+    [
+      "every missing field once the form is sent",
+      {
+        checked: UNCHECKED_NAMES,
+        composing: "none",
+        submitted: true,
+        today: TODAY,
+        values: EMPTY_VALUES,
+      },
+      ["sei", "mei", "birthdate"],
+    ],
+    [
+      "the missing birthdate alone once the names are fine and the form is sent",
+      {
+        checked: { mei: "太郎", sei: "山田" },
+        composing: "none",
+        submitted: true,
+        today: TODAY,
+        values: { ...EMPTY_VALUES, mei: "太郎", sei: "山田" },
+      },
+      ["birthdate"],
+    ],
+  ])(
+    "should show %s when the form is in that state",
+    (_label, view, fields) => {
+      expect(shownProblems(view).map((entry) => entry.field)).toStrictEqual(
+        fields
+      );
+    }
+  );
+});
+
+describe(nameFieldOf, () => {
   it.each([
-    [false, 0],
-    [true, 3],
-  ])("should show problems when sent is %s, %i of them", (submitted, count) => {
-    expect(shownProblems(submitted, EMPTY_VALUES, TODAY)).toHaveLength(count);
+    ["sei", "sei"],
+    ["mei", "mei"],
+    ["day", "none"],
+  ])("should name the input %s as %s when it composes", (name, field) => {
+    const input = document.createElement("input");
+    input.name = name;
+    expect(nameFieldOf(input)).toBe(field);
+  });
+
+  it("should name nothing when the event comes from another element", () => {
+    expect(nameFieldOf(document.createElement("select"))).toBe("none");
   });
 });
 

@@ -28,7 +28,17 @@ const kindOf = (props: ReadingPageProps): string => {
 describe(readingPageProps, () => {
   it.each<readonly [ReadingQuery, string]>([
     [{}, "姓・名・生年月日を入力してください"],
-    [{ ...VALID, sei: "  " }, "姓・名・生年月日を入力してください"],
+    [{ ...VALID, sei: "  " }, "姓・名は漢字で入力してください"],
+    [{ ...VALID, sei: "やまだ" }, "姓・名は漢字で入力してください"],
+    [{ ...VALID, mei: "Taro" }, "姓・名は漢字で入力してください"],
+    [
+      { ...VALID, mei: "", sei: "やまだ" },
+      "姓・名・生年月日を入力してください",
+    ],
+    [
+      { ...VALID, mei: "一二三四五六七八九十壱", sei: "やまだ" },
+      "姓・名は漢字で入力してください",
+    ],
     [{ ...VALID, mei: "" }, "姓・名・生年月日を入力してください"],
     [
       { birthdate: "1990-01-15", mei: "太郎" },
@@ -71,11 +81,6 @@ describe(readingPageProps, () => {
     expect(
       props.kind === "reading" && [props.sei, props.mei, props.birthdate]
     ).toStrictEqual(["山田", "太郎", { day: 15, month: 1, year: 1990 }]);
-  });
-
-  it("should trim the names when they carry spaces", () => {
-    const props = readingPageProps({ ...VALID, sei: " 山田 " }, TODAY);
-    expect(props.kind === "reading" && props.sei).toBe("山田");
   });
 
   it("should read the stroke overrides when the name holds an unknown character", () => {
