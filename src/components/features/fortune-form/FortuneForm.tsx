@@ -92,7 +92,7 @@ export const FortuneForm = () => {
 					<p className="mx-auto max-w-md text-base text-purple-200/80 leading-relaxed md:text-lg">
 						姓名と生年月日だけで、
 						<br />
-						11の占いをまとめて鑑定します
+						9つの占いをまとめて鑑定します
 					</p>
 				</div>
 

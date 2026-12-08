@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
 	title: "いまいまい最強占い",
 	description:
-		"姓名と生年月日だけで、姓名判断・数秘術・四柱推命など11の占いをまとめて鑑定します。",
+		"姓名と生年月日だけで、姓名判断・数秘術・四柱推命など9つの占いをまとめて鑑定します。",
 };
 
 export default function RootLayout({

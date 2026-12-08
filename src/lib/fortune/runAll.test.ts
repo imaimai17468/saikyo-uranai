@@ -24,12 +24,12 @@ describe("総合まとめ", () => {
 			fake("D", ["lead"]),
 		]);
 		expect(summary.top.map((t) => t.theme)).toEqual(["care", "lead"]);
-		expect(summary.text).toContain("4の占いのうち2つ");
+		expect(summary.text).toContain("4つの占いのうち2つ");
 	});
 });
 
 describe("全占術の一括計算", () => {
-	test("11種類の結果がそろい、総合が作られる", () => {
+	test("9種類の結果がそろい、総合が作られる", () => {
 		const report = runAllFortunes({
 			sei: "山田",
 			mei: "太郎",
@@ -38,7 +38,7 @@ describe("全占術の一括計算", () => {
 			meiKana: "たろう",
 			today: { year: 2026, month: 12, day: 8 },
 		});
-		expect(report.methods).toHaveLength(11);
+		expect(report.methods).toHaveLength(9);
 		expect(report.romaji).toBe("YAMADA TARO");
 		expect(report.summary.title.length).toBeGreaterThan(0);
 	});

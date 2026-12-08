@@ -11,7 +11,7 @@ const formatDate = ({ year, month, day }: SimpleDate) =>
 
 /**
  * 結果ページ上部の「総合」カード（スクリーンショット共有を想定）
- * 11 占術の要点をタイルで並べ、タップでその占術の詳細へ移動する
+ * 9 占術の要点をタイルで並べ、タップでその占術の詳細へ移動する
  */
 export const SummaryCard = ({ report }: SummaryCardProps) => {
 	const { summary } = report;
@@ -55,7 +55,7 @@ export const SummaryCard = ({ report }: SummaryCardProps) => {
 			</div>
 
 			<nav aria-label="占いの一覧" className="relative mt-5">
-				<ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+				<ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
 					{report.methods.map((m) => (
 						<li key={m.id}>
 							<a

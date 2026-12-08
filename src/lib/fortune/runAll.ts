@@ -5,8 +5,6 @@
 import type { SimpleDate } from "@/lib/fortune/core/date";
 import { kanaToRomaji } from "@/lib/fortune/core/romaji";
 import { birthColorMethod } from "@/lib/fortune/methods/birthColor/birthColor";
-import { animalMethod } from "@/lib/fortune/methods/imaimai/animal";
-import { chara3Method } from "@/lib/fortune/methods/imaimai/chara3";
 import { kyuseiMethod } from "@/lib/fortune/methods/kyusei/kyusei";
 import { mayaMethod } from "@/lib/fortune/methods/maya/maya";
 import { numerologyMethod } from "@/lib/fortune/methods/numerology/numerology";
@@ -68,8 +66,6 @@ export const runAllFortunes = (input: FortuneInput): FortuneReport => {
 		shichuMethod(date),
 		rokuseiMethod(date, input.today),
 		birthColorMethod(date),
-		chara3Method(date),
-		animalMethod(date),
 	];
 	return {
 		sei: input.sei,

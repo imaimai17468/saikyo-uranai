@@ -98,7 +98,7 @@ export const buildSummary = (methods: MethodResult[]): Summary => {
 	const a = THEME_INFO[first.theme];
 	const total = methods.filter((m) => m.themes.length > 0).length;
 	const listed = first.methods.slice(0, 4).join("・");
-	let text = `${total}の占いのうち${first.methods.length}つ（${listed}${first.methods.length > 4 ? "など" : ""}）が、あなたの「${a.label}」を指しています。${a.nature}が、あなたのいちばんの持ち味です。`;
+	let text = `${total}つの占いのうち${first.methods.length}つ（${listed}${first.methods.length > 4 ? "など" : ""}）が、あなたの「${a.label}」を指しています。${a.nature}が、あなたのいちばんの持ち味です。`;
 	if (second) {
 		const b = THEME_INFO[second.theme];
 		text += `さらに${second.methods.length}つの占いが「${b.label}」も示していて、${b.nature}もあわせ持っています。この2つがそろうと、あなたらしさがいちばん輝きます。`;

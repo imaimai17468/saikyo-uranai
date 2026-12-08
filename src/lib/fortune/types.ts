@@ -23,9 +23,7 @@ export type MethodId =
 	| "maya"
 	| "shichu"
 	| "rokusei"
-	| "birthColor"
-	| "chara3"
-	| "animal";
+	| "birthColor";
 
 export type DetailRow = {
 	label: string;

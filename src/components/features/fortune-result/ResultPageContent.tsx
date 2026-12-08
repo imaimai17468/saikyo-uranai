@@ -48,7 +48,7 @@ export const ResultPageContent = ({ report }: ResultPageContentProps) => {
 				</p>
 				<p>漢字の画数は KANJIDIC2（© EDRDG, CC BY-SA 4.0）を使っています。</p>
 				<p>
-					「いまいまい3キャラ診断」「いまいまいアニマル診断」「誕生日カラー」はこのアプリのオリジナルです。占いは楽しむためのもので、結果は参考としてお楽しみください。
+					「誕生日カラー」はこのアプリのオリジナルです。占いは楽しむためのもので、結果は参考としてお楽しみください。
 				</p>
 			</footer>
 		</div>
