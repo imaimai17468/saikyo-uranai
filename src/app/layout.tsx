@@ -5,6 +5,8 @@ export const metadata: Metadata = {
 	title: "いまいまい最強占い",
 	description:
 		"姓名と生年月日だけで、姓名判断・数秘術・四柱推命など9つの占いをまとめて鑑定します。",
+	// 日本語だけのアプリなので、ブラウザの自動翻訳を止める（翻訳が DOM を書き換えると React の更新が壊れることがある）
+	other: { google: "notranslate" },
 };
 
 export default function RootLayout({
@@ -13,7 +15,7 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="ja">
+		<html lang="ja" translate="no">
 			<body
 				className="bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 antialiased"
 				style={{

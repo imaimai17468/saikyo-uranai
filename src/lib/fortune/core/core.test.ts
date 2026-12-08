@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { sunBoundaryOnDay } from "./astro";
-import { formatJstTime, isValidDate, parseIsoDate, toJstDate } from "./date";
+import {
+	formatJstTime,
+	isValidDate,
+	localDateToIso,
+	parseIsoDate,
+	toJstDate,
+} from "./date";
 import { calendarYearGanzhi, dayGanzhi, solarMonthOf } from "./ganzhi";
 import { toLunarDate } from "./lunarCalendar";
 
@@ -20,6 +26,23 @@ describe("日付ユーティリティ", () => {
 			month: 7,
 			day: 15,
 		});
+	});
+});
+
+describe("カレンダーの日付 → YYYY-MM-DD", () => {
+	// どのタイムゾーンで実行しても、ローカルの 0 時・深夜・23:59 が前後の日にずれないこと
+	// （CI は UTC、手元は JST。TZ=America/Los_Angeles でも確認している）
+	test.each([
+		[new Date(1990, 0, 15, 0, 0, 0), "1990-01-15"],
+		[new Date(1990, 0, 15, 0, 30, 0), "1990-01-15"],
+		[new Date(1990, 0, 15, 8, 59, 59), "1990-01-15"],
+		[new Date(1990, 0, 15, 9, 0, 0), "1990-01-15"],
+		[new Date(1990, 0, 15, 23, 59, 59), "1990-01-15"],
+		[new Date(2001, 7, 1, 0, 0, 0), "2001-08-01"],
+		[new Date(2024, 1, 29, 0, 0, 0), "2024-02-29"],
+		[new Date(1999, 11, 31, 23, 59, 59), "1999-12-31"],
+	])("%s は %s", (date, expected) => {
+		expect(localDateToIso(date)).toBe(expected);
 	});
 });
 

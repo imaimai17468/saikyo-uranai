@@ -113,6 +113,15 @@ export function DatePicker({
 						date > new Date() || date < new Date("1900-01-01")
 					}
 					locale={ja}
+					// 月名・曜日はブラウザの言語設定に左右されないよう日本語で固定する
+					// （calendar.tsx の既定は toLocaleString("default") でブラウザの言語に従う）
+					formatters={{
+						formatMonthDropdown: (month) => `${month.getMonth() + 1}月`,
+						formatYearDropdown: (year) => `${year.getFullYear()}年`,
+						formatCaption: (month) =>
+							`${month.getFullYear()}年${month.getMonth() + 1}月`,
+						formatWeekdayName: (day) => "日月火水木金土"[day.getDay()],
+					}}
 					captionLayout="dropdown"
 					startMonth={new Date(1900, 0)}
 					endMonth={new Date()}
@@ -125,7 +134,8 @@ export function DatePicker({
 						month_caption: "text-purple-100",
 						button_previous: "hidden",
 						button_next: "hidden",
-						weekday: "text-purple-300/60 flex justify-center items-center",
+						weekday:
+							"flex flex-1 items-center justify-center text-purple-300/60 text-xs",
 						day: "text-purple-100",
 						today: "bg-purple-500/20 text-purple-100",
 						caption_label: "hidden",

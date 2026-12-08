@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { useRef, useState } from "react";
+import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { fortuneFormSchema } from "@/entities/fortune/fortuneSchema";
@@ -16,7 +16,7 @@ import { FortuneFormFields } from "./FortuneFormFields";
 
 /** 入力された画数のうち、正しい数値だけを取り出す */
 const toOverrides = (
-	strokes: Record<string, string>,
+	strokes: Record<string, string | undefined>,
 	chars: string[],
 ): StrokeOverrides => {
 	const result: StrokeOverrides = {};
@@ -32,7 +32,8 @@ const toOverrides = (
  * 姓・名・生年月日を入力して結果ページへ遷移する
  */
 export const FortuneForm = () => {
-	const router = useRouter();
+	const formRef = useRef<HTMLFormElement>(null);
+	const strokesRef = useRef<HTMLInputElement>(null);
 
 	const form = useForm<FortuneFormValues>({
 		resolver: zodResolver(fortuneFormSchema),
@@ -44,10 +45,21 @@ export const FortuneForm = () => {
 		},
 	});
 
-	const [sei, mei] = useWatch({ control: form.control, name: ["sei", "mei"] });
-	const unknownChars = findUnknownChars(`${sei}${mei}`);
+	const [sei, mei, birthdate] = useWatch({
+		control: form.control,
+		name: ["sei", "mei", "birthdate"],
+	});
+	const liveUnknownChars = findUnknownChars(`${sei}${mei}`);
+	// IME で変換している間は「いm」のような途中の文字が入るので、辞書にない字の判定を止めておく。
+	// 変換が始まった時点の結果を表示し続け、確定したら最新の文字で判定し直す。
+	const [frozenUnknownChars, setFrozenUnknownChars] = useState<string[] | null>(
+		null,
+	);
+	const unknownChars = frozenUnknownChars ?? liveUnknownChars;
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const onSubmit = (data: FortuneFormValues) => {
+		setFormError(null);
 		const overrides = toOverrides(data.strokes, unknownChars);
 		const missing = unknownChars.filter((ch) => overrides[ch] === undefined);
 		if (missing.length > 0) {
@@ -56,15 +68,23 @@ export const FortuneForm = () => {
 			});
 			return;
 		}
-		const params = new URLSearchParams({
-			sei: data.sei.trim(),
-			mei: data.mei.trim(),
-			birthdate: data.birthdate,
-		});
-		if (Object.keys(overrides).length > 0) {
-			params.set("strokes", serializeStrokeOverrides(overrides));
+		// 結果ページへの移動はクライアントの画面遷移（router.push）に頼らず、
+		// ブラウザ標準のフォーム送信（GET /result）で行う。遷移の途中で何かが失敗しても、ふつうのページ移動で結果が出る。
+		if (strokesRef.current) {
+			strokesRef.current.value = serializeStrokeOverrides(overrides);
+			strokesRef.current.disabled = Object.keys(overrides).length === 0;
 		}
-		router.push(`/result?${params.toString()}`);
+		formRef.current?.submit();
+	};
+
+	/** 検証に落ちたとき。各欄の下に出ないエラーでも、何も起きないように見えないよう必ず知らせる */
+	const onInvalid = (errors: FieldErrors<FortuneFormValues>) => {
+		const visible = ["sei", "mei", "birthdate"] as const;
+		if (visible.some((key) => errors[key])) {
+			setFormError(null);
+			return;
+		}
+		setFormError("入力内容を確認できませんでした。もう一度お試しください。");
 	};
 
 	return (
@@ -95,11 +115,21 @@ export const FortuneForm = () => {
 					<div className="relative z-10 rounded-2xl bg-slate-900/60 p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl md:p-10">
 						<Form {...form}>
 							<form
-								onSubmit={form.handleSubmit(onSubmit)}
+								ref={formRef}
+								action="/result"
+								method="get"
+								onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+								onCompositionStart={() =>
+									setFrozenUnknownChars(liveUnknownChars)
+								}
+								onCompositionEnd={() => setFrozenUnknownChars(null)}
 								className="space-y-6"
 								noValidate
 							>
 								<FortuneFormFields form={form} unknownChars={unknownChars} />
+								{/* 送信用の値（姓・名は各入力欄の name で送る） */}
+								<input type="hidden" name="birthdate" value={birthdate} />
+								<input ref={strokesRef} type="hidden" name="strokes" disabled />
 								<Button
 									type="submit"
 									size="lg"
@@ -107,6 +137,11 @@ export const FortuneForm = () => {
 								>
 									まとめて占う
 								</Button>
+								{formError && (
+									<p role="alert" className="text-center text-red-300 text-sm">
+										{formError}
+									</p>
+								)}
 								<p className="text-center text-purple-300/50 text-xs leading-relaxed">
 									性別・生まれた時刻・出生地は使いません。
 									<br />

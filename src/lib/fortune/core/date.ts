@@ -92,3 +92,14 @@ export const formatJstTime = (moment: Date): string => {
 	const shifted = new Date(rounded + JST_OFFSET_HOURS * 3_600_000);
 	return `${shifted.getUTCHours()}時${String(shifted.getUTCMinutes()).padStart(2, "0")}分`;
 };
+
+/**
+ * カレンダーで選ばれた Date（ブラウザのローカル時刻の 0 時）を、そのまま暦日の "YYYY-MM-DD" にする。
+ * toISOString() は UTC に直すため、日本時間の 0 時は前日になってしまう。必ずローカルの年月日を使う。
+ */
+export const localDateToIso = (date: Date): string =>
+	formatIsoDate({
+		year: date.getFullYear(),
+		month: date.getMonth() + 1,
+		day: date.getDate(),
+	});

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import type { FortuneFormValues } from "@/entities/fortune/fortuneTypes";
+import { localDateToIso } from "@/lib/fortune/core/date";
 
 type FortuneFormFieldsProps = {
 	form: UseFormReturn<FortuneFormValues>;
@@ -21,10 +22,6 @@ type FortuneFormFieldsProps = {
 
 const inputClass =
 	"h-12 border-0 bg-slate-800/50 text-base text-purple-50 ring-1 ring-white/10 placeholder:text-purple-300/40 focus-visible:ring-2 focus-visible:ring-purple-400/50";
-
-/** Date をローカル日付のまま YYYY-MM-DD にする */
-const toIso = (date: Date): string =>
-	`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 /**
  * 占いフォームの入力欄
@@ -40,7 +37,7 @@ export const FortuneFormFields = ({
 		// 選択中の日をもう一度押すと undefined が来る（選択解除）。生年月日は消さずに残す
 		if (!date) return;
 		setSelectedDate(date);
-		form.setValue("birthdate", toIso(date), { shouldValidate: true });
+		form.setValue("birthdate", localDateToIso(date), { shouldValidate: true });
 	};
 
 	return (
@@ -110,6 +107,8 @@ export const FortuneFormFields = ({
 												aria-label={`「${ch}」の画数`}
 												className={`${inputClass} w-24`}
 												{...field}
+												// 画数は送信時に hidden の strokes にまとめて送るので、この欄自体は送らない
+												name={undefined}
 												value={field.value ?? ""}
 											/>
 										</FormControl>
