@@ -7,13 +7,22 @@ import { ReadingHero } from "./reading-hero.tsx";
 import type { ReadingSheetProps } from "./reading-hero.tsx";
 import { ReadingPoints } from "./reading-points.tsx";
 import { SectionOutlook } from "./section-outlook.tsx";
+import type { ShareContent } from "./share-links.ts";
+import { SharePanel } from "./share-panel.tsx";
 
-/** The reading: the sheet at the top, then each section in turn. */
-export const ReadingView = (props: ReadingSheetProps) => {
-  const { reading } = props;
+export interface ReadingViewProps extends ReadingSheetProps {
+  readonly share: ShareContent;
+}
+
+/**
+ * The reading: the sheet at the top, then each section in turn, and the ways
+ * to share it.
+ */
+export const ReadingView = ({ share, ...sheet }: ReadingViewProps) => {
+  const { reading } = sheet;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-14 pb-16">
-      <ReadingHero {...props} />
+      <ReadingHero {...sheet} />
 
       <div className="flex flex-col gap-12">
         {reading.sections.map((section, index) => (
@@ -43,6 +52,8 @@ export const ReadingView = (props: ReadingSheetProps) => {
           />
         </NumberedSection>
       </div>
+
+      <SharePanel share={share} />
 
       <div className="flex justify-center">
         <FormLink>別の人を占う</FormLink>
