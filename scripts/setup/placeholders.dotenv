@@ -1,0 +1,4 @@
+# Placeholder values `bun run setup` copies to the root dotenv file of a checkout
+# that has none. `src/env.ts`, where the project declares one, lists the names
+# the Worker reads; keep this file in step with it. Production values never live
+# in the working tree: they are set with `void secret put`.

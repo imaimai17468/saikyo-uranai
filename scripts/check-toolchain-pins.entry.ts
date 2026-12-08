@@ -1,0 +1,126 @@
+/**
+ * Vite+ bundles exact versions of the tools it drives. This project restates
+ * those versions so each package resolves one copy, and a dependency bump that
+ * moves one side without the other splits the graph the restatement exists to
+ * keep single. This compares the two sides and fails on every disagreement.
+ */
+import vitePlus from "../node_modules/vite-plus/package.json" with { type: "json" };
+import manifest from "../package.json" with { type: "json" };
+
+const CORE = "@voidzero-dev/vite-plus-core";
+
+interface Pin {
+  readonly bundled: string | undefined;
+  readonly declared: string | undefined;
+  readonly label: string;
+  /** The package whose version `bundled` was read from. */
+  readonly source: string;
+}
+
+/**
+ * `=1.2.3` and `1.2.3` are the same exact pin, and vite-plus writes the first
+ * form. `^` and `~` survive, so a range never equals the bundled version and
+ * the comparison rejects it: a range lets a second copy of the tool into the
+ * graph, which is the thing this check exists to prevent.
+ */
+const exactVersionOf = (spec: string | undefined): string | undefined =>
+  spec?.replace(/^=/u, "");
+
+const coreVersionOf = (spec: string | undefined): string | undefined =>
+  spec?.replace(`npm:${CORE}@`, "");
+
+/**
+ * tsrs names its release after the TypeScript release it ports, with a
+ * `.tsrsN` suffix: `7.1.0-beta.tsrs2` ports `7.1.0-beta`.
+ */
+const portedTypeScriptOf = (spec: string | undefined): string | undefined =>
+  exactVersionOf(spec)?.replace(/\.tsrs\d+$/u, "");
+
+const { dependencies: bundled, version: bundledVersion } = vitePlus;
+const { devDependencies: declared, overrides } = manifest;
+const VITE_PLUS = `vite-plus ${bundledVersion}`;
+
+const PINS: readonly Pin[] = [
+  {
+    bundled: coreVersionOf(bundled.vite),
+    declared: coreVersionOf(declared.vite),
+    label: "devDependencies.vite (alias to vite-plus core)",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: coreVersionOf(bundled.vite),
+    declared: coreVersionOf(overrides.vite),
+    label: "overrides.vite (alias to vite-plus core)",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.vitest),
+    declared: exactVersionOf(overrides.vitest),
+    label: "overrides.vitest",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.vitest),
+    declared: exactVersionOf(declared.vitest),
+    label: "devDependencies.vitest",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.vitest),
+    declared: exactVersionOf(declared["@vitest/coverage-v8"]),
+    label: "devDependencies.@vitest/coverage-v8",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.oxlint),
+    declared: exactVersionOf(declared.oxlint),
+    label: "devDependencies.oxlint",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.oxfmt),
+    declared: exactVersionOf(declared.oxfmt),
+    label: "devDependencies.oxfmt",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(bundled.tsrs),
+    declared: exactVersionOf(declared.tsrs),
+    label: "devDependencies.tsrs",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: portedTypeScriptOf(bundled.tsrs),
+    declared: exactVersionOf(declared.typescript),
+    label: "devDependencies.typescript (the release tsrs ports)",
+    source: VITE_PLUS,
+  },
+  {
+    bundled: exactVersionOf(declared["@cloudflare/workers-types"]),
+    declared: exactVersionOf(overrides["@cloudflare/workers-types"]),
+    label: "overrides.@cloudflare/workers-types",
+    source: "devDependencies.@cloudflare/workers-types",
+  },
+];
+
+const mismatches = PINS.filter((pin) => pin.bundled !== pin.declared);
+
+if (mismatches.length > 0) {
+  const lines = mismatches
+    .map(
+      (pin) =>
+        `  ${pin.label}: declared ${String(pin.declared)}, ${pin.source} has ${String(pin.bundled)}`
+    )
+    .join("\n");
+  console.error(
+    [
+      "These pins disagree with the package they restate:",
+      lines,
+      "",
+      "For vite-plus, run `vp toolchain` to see what this release bundles, then `vp migrate` to re-pin. For the others, set the pin to the version named.",
+    ].join("\n")
+  );
+  process.exit(1);
+}
+
+console.log(`toolchain pins agree with ${VITE_PLUS} (${PINS.length} checked)`);

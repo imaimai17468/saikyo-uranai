@@ -1,0 +1,52 @@
+version: 2
+updates:
+  # `bun` rather than `npm`, so Dependabot regenerates bun.lock alongside
+  # package.json. Under `npm` it leaves bun.lock behind, and
+  # `bun install --frozen-lockfile` then fails on the mismatch.
+  # This ecosystem opens version-update PRs only, not security updates.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    # Dependabot skips a version released less than 1 day ago. GitHub applies
+    # 3 days when this key is absent.
+    cooldown:
+      default-days: 1
+    # These pins restate the versions vite-plus bundles, or the ones void
+    # depends on, and `bun run check:pins` fails on a pin that moves alone.
+    # They move with their owner: `vp migrate` re-pins the vite-plus side,
+    # and a void bump that changes the workers types names the new
+    # versions in its own check:pins failure.
+    ignore:
+      - dependency-name: "vite"
+      - dependency-name: "vitest"
+      - dependency-name: "@vitest/coverage-v8"
+      - dependency-name: "oxlint"
+      - dependency-name: "oxfmt"
+      - dependency-name: "tsrs"
+      - dependency-name: "typescript"
+      - dependency-name: "@cloudflare/workers-types"
+    groups:
+      # @void/react pins the exact void version it was released with.
+      void:
+        patterns:
+          - "void"
+          - "@void/*"
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 1
+    commit-message:
+      prefix: chore
+      include: scope
