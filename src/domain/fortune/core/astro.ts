@@ -10,6 +10,7 @@
  * `date.ts` builds one).
  */
 import {
+  EclipticGeoMoon,
   SearchMoonPhase,
   SearchSunLongitude,
   SunPosition,
@@ -26,6 +27,10 @@ import {
 /** The Sun's apparent ecliptic longitude, in degrees from 0 to 360. */
 export const sunLongitude = (instant: number): number =>
   SunPosition(instant).elon;
+
+/** The Moon's ecliptic longitude, in degrees from 0 to 360. */
+export const moonLongitude = (instant: number): number =>
+  EclipticGeoMoon(instant).lon;
 
 /** A search's answer as an instant, or none where it found nothing. */
 const instantOf = (

@@ -61,6 +61,10 @@ const SHUKU_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
 export const shukuIndexOf = (lunar: LunarDate): number =>
   (pick(FIRST_DAY_INDEX, lunar.month - 1) + lunar.day - 1) % 27;
 
+/** The birth mansion, 0 for 角 to 26 for 軫 without 牛, or none where the lunisolar date has no answer. */
+export const shukuOf = (date: SimpleDate): Option.Option<number> =>
+  pipe(toLunarDate(date), Option.map(shukuIndexOf));
+
 export const sukuyoMethod = (date: SimpleDate): Option.Option<MethodResult> =>
   pipe(
     toLunarDate(date),

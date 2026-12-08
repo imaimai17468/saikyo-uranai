@@ -31,8 +31,18 @@ const STAR_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
 export const honmeiStarNumber = (solarYear: number): number =>
   mod(10 - mod(solarYear, 9), 9) + 1;
 
+/** The star, from 1 to 9, the birth year counted from 立春 gives. */
+export const birthStarOf = (date: SimpleDate): number =>
+  honmeiStarNumber(solarMonthOf(date).solarYear);
+
+/**
+ * The palace of the nine (1 to 9, 5 the centre) that `star` stands in during
+ * `year`. Each year the star of that year takes the centre, and the others
+ * follow in the flying order 5, 6, 7, 8, 9, 1, 2, 3, 4.
+ */
+export const palaceIn = (star: number, year: number): number =>
+  mod(star - honmeiStarNumber(year) + 4, 9) + 1;
+
 export const kyuseiMethod = (date: SimpleDate): MethodResult => ({
-  themes: [
-    pick(STAR_THEMES, honmeiStarNumber(solarMonthOf(date).solarYear) - 1),
-  ],
+  themes: [pick(STAR_THEMES, birthStarOf(date) - 1)],
 });

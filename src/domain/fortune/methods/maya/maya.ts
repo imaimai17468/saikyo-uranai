@@ -66,6 +66,17 @@ const SEAL_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
   "lead",
 ];
 
+/** The solar seal, 0 for 赤い竜 to 19 for 黄色い太陽, and the galactic tone, 1 to 13. */
+export interface MayaSign {
+  readonly seal: number;
+  readonly tone: number;
+}
+
+export const mayaSignOf = (date: SimpleDate): MayaSign => {
+  const kin = kinNumber(date);
+  return { seal: (kin - 1) % 20, tone: ((kin - 1) % 13) + 1 };
+};
+
 export const mayaMethod = (date: SimpleDate): MethodResult => ({
-  themes: [pick(SEAL_THEMES, (kinNumber(date) - 1) % 20)],
+  themes: [pick(SEAL_THEMES, mayaSignOf(date).seal)],
 });
