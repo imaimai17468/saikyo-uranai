@@ -31,7 +31,7 @@ export class EdgeCache extends Context.Service<
       response: Response
     ) => Effect.Effect<void, Cause.UnknownError>;
   }
->()("my-app/features/site-metadata/edge-cache.server/EdgeCache") {
+>()("saikyo-uranai/features/site-metadata/edge-cache.server/EdgeCache") {
   /**
    * The cache `storage` opens. `storage` is read on each call, inside the
    * call's failure handling, so a runtime with no `caches` global fails each

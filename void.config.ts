@@ -1,7 +1,7 @@
 import { defineConfig } from "void/config";
 
 export default defineConfig({
-  cloudflare: { name: "my-project" },
+  cloudflare: { name: "saikyo-uranai" },
   // A read must see every write committed before it, which a lagging
   // replica does not, and omitting the option keeps replication as it was.
   database: { readReplication: false },

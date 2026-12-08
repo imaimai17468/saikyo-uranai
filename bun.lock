@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "my-app",
+      "name": "saikyo-uranai",
       "dependencies": {
         "@void/react": "1.13.0",
         "astronomy-engine": "2.1.19",
