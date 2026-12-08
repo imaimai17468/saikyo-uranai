@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-	title: "いまいまい最強占い",
-	description:
-		"姓名と生年月日だけで、姓名判断・数秘術・四柱推命など9つの占いをまとめて鑑定します。",
+	title: "いまいまい占い",
+	description: "姓名と生年月日から、あなたの本質や運気の流れを鑑定します。",
+	openGraph: {
+		title: "いまいまい占い",
+		description: "姓名と生年月日から、あなたの本質や運気の流れを鑑定します。",
+		type: "website",
+		locale: "ja_JP",
+	},
 	// 日本語だけのアプリなので、ブラウザの自動翻訳を止める（翻訳が DOM を書き換えると React の更新が壊れることがある）
 	other: { google: "notranslate" },
 };

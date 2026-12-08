@@ -10,7 +10,7 @@ type ResultPageProps = {
 };
 
 export const metadata: Metadata = {
-	title: "鑑定結果 | いまいまい最強占い",
+	title: "鑑定結果 | いまいまい占い",
 };
 
 const first = (v: string | string[] | undefined): string | undefined =>

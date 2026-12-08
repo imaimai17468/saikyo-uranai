@@ -156,7 +156,14 @@ export const birthColorOf = ({ month, day }: SimpleDate) => {
 	const family = FAMILIES[month - 1];
 	const tone = day <= 10 ? 0 : day <= 20 ? 1 : 2;
 	const [name, hex] = family.tones[tone];
-	return { family, tone, name, hex };
+	return {
+		family,
+		tone,
+		name,
+		hex,
+		/** 結果ページで色見本に添えるひとこと */
+		message: `${family.trait}の色。`,
+	};
 };
 
 export const birthColorMethod = (date: SimpleDate): MethodResult => {

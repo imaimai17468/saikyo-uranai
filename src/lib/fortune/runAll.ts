@@ -1,5 +1,5 @@
 /**
- * 1 回の入力から全占術をまとめて計算し、1 本の統合鑑定を作る
+ * 1 回の入力から鑑定を作る
  */
 
 import type { SimpleDate } from "@/lib/fortune/core/date";
@@ -42,7 +42,7 @@ export type FortuneReport = {
 	birthdate: SimpleDate;
 	/** 9 つの占いを統合した鑑定（結果ページの主役） */
 	reading: Reading;
-	/** 占いごとの内訳（根拠として折りたたみで見せる） */
+	/** 鑑定の材料になった各占術の結果（画面には出さない） */
 	methods: MethodResult[];
 };
 
@@ -72,7 +72,9 @@ export const runAllFortunes = (input: FortuneInput): FortuneReport => {
 			elementCounts: calcShichu(date).elementCounts,
 			birthdate: date,
 			lifePath: lifePathNumber(date),
-			birthColor: birthColorOf(date),
+			birthColor: (({ name, hex, message }) => ({ name, hex, message }))(
+				birthColorOf(date),
+			),
 			caution: nextCautionPeriod(calcRokusei(date), input.today.year),
 			today: input.today,
 		}),

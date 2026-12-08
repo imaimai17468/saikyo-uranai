@@ -10,7 +10,7 @@
  * - 五行のバランス: 生年月日の三柱に出る木火土金水の数。いちばん多い気と少ない気を使う。
  * - 年の流れ: 数秘術の個人年数（生まれた月日 + その年 の各桁の和を 1 桁に）と、
  *   六つ星の静養期（一般に大殺界と呼ばれる 3 年）に今年・来年が入るか。
- * - ラッキーカラー: 誕生日カラーと、足りない気を補う色。
+ * - 誕生日カラー: 生まれた月日の色（結果の上部に出す）。ラッキーカラーは足りない気を補う色。
  * 文章には占いの名前を出さない（どの占いがどう言ったかを並べず、重なりだけを言葉にする）。
  */
 import type { SimpleDate } from "@/lib/fortune/core/date";
@@ -26,7 +26,7 @@ export type ReadingFacts = {
 	elementCounts: number[];
 	birthdate: SimpleDate;
 	lifePath: number;
-	birthColor: { name: string; hex: string };
+	birthColor: { name: string; hex: string; message: string };
 	/** 次（または進行中）の静養期 */
 	caution: { from: number; to: number };
 	today: SimpleDate;
@@ -50,11 +50,12 @@ export type Reading = {
 	essence: string;
 	keywords: string[];
 	sections: ReadingSection[];
+	/** 誕生日カラー（結果の上部に色見本で出す） */
+	birthColor: { name: string; hex: string; message: string };
 	lucky: {
+		/** 足りない気を補う色（誕生日カラーとは別） */
 		colorName: string;
 		colorHex: string;
-		subColorName: string;
-		subColorHex: string;
 		number: number;
 		item: string;
 	};
@@ -401,11 +402,10 @@ export const buildReading = (facts: ReadingFacts): Reading => {
 				body: `${yearSentence(facts, thisYear, "今年")}${yearSentence(facts, thisYear + 1, "来年")}${cautionSentence(facts, thisYear)}`,
 			},
 		],
+		birthColor: facts.birthColor,
 		lucky: {
-			colorName: facts.birthColor.name,
-			colorHex: facts.birthColor.hex,
-			subColorName: ew.color,
-			subColorHex: ew.hex,
+			colorName: ew.color,
+			colorHex: ew.hex,
 			number: facts.lifePath,
 			item: ew.item,
 		},

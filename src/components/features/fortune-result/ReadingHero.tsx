@@ -13,7 +13,7 @@ const formatDate = ({ year, month, day }: SimpleDate) =>
 
 /**
  * 統合鑑定の冒頭カード（スクリーンショット共有を想定）
- * 名前・生年月日・見出し・「あなたの本質」・キーワードをまとめて見せる
+ * 名前・生年月日・誕生日カラー・見出し・「あなたの本質」・キーワードを見せる
  */
 export const ReadingHero = ({
 	sei,
@@ -28,17 +28,34 @@ export const ReadingHero = ({
 		>
 			<div
 				className="-top-24 -right-24 pointer-events-none absolute size-64 rounded-full opacity-40 blur-3xl"
-				style={{ backgroundColor: reading.lucky.colorHex }}
+				style={{ backgroundColor: reading.birthColor.hex }}
 			/>
 
 			<div className="relative space-y-1 text-center">
 				<p className="text-purple-300/80 text-xs tracking-[0.3em]">
-					いまいまい最強占い
+					いまいまい占い
 				</p>
 				<h1 className="font-bold text-3xl text-purple-50 md:text-4xl">
 					{sei} {mei} さん
 				</h1>
 				<p className="text-purple-200/70 text-sm">{formatDate(birthdate)}</p>
+			</div>
+
+			<div className="relative mx-auto mt-6 flex max-w-sm items-center gap-4 rounded-2xl bg-slate-950/40 p-4 ring-1 ring-white/10">
+				<span
+					aria-hidden="true"
+					className="size-14 shrink-0 rounded-full shadow-lg ring-2 ring-white/40"
+					style={{ backgroundColor: reading.birthColor.hex }}
+				/>
+				<div className="min-w-0">
+					<p className="text-pink-200/90 text-xs">あなたの誕生日カラー</p>
+					<p className="font-bold text-lg text-purple-50">
+						{reading.birthColor.name}
+					</p>
+					<p className="text-slate-300 text-xs leading-relaxed">
+						{reading.birthColor.message}
+					</p>
+				</div>
 			</div>
 
 			<div className="relative mt-8 space-y-4">

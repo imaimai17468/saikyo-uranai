@@ -50,16 +50,11 @@ export const ReadingSections = ({ reading }: ReadingSectionsProps) => {
 					<span aria-hidden="true">🍀</span>
 					ラッキー
 				</h3>
-				<dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+				<dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 					<LuckyItem
 						label="ラッキーカラー"
 						value={lucky.colorName}
 						hex={lucky.colorHex}
-					/>
-					<LuckyItem
-						label="差し色"
-						value={lucky.subColorName}
-						hex={lucky.subColorHex}
 					/>
 					<LuckyItem label="ラッキーナンバー" value={String(lucky.number)} />
 					<LuckyItem label="ラッキーアイテム" value={lucky.item} />

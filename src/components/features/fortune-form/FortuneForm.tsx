@@ -95,18 +95,17 @@ export const FortuneForm = () => {
 			<div className="relative z-10 w-full max-w-lg space-y-10 px-4">
 				<div className="space-y-4 text-center">
 					<p className="text-purple-300/80 text-sm tracking-[0.3em]">
-						IMAIMAI SAIKYO URANAI
+						IMAIMAI URANAI
 					</p>
 					<h1 className="font-bold text-4xl tracking-tight sm:text-5xl md:text-6xl">
 						<span className="bg-gradient-to-r from-purple-200 via-pink-200 to-purple-200 bg-clip-text text-transparent">
-							<span className="inline-block">いまいまい</span>
-							<span className="inline-block">最強占い</span>
+							いまいまい占い
 						</span>
 					</h1>
 					<p className="mx-auto max-w-md text-base text-purple-200/80 leading-relaxed md:text-lg">
-						姓名と生年月日だけで、
+						姓名と生年月日から、
 						<br />
-						9つの占いをまとめて鑑定します
+						あなたの本質と運気の流れを鑑定します
 					</p>
 				</div>
 
@@ -135,18 +134,13 @@ export const FortuneForm = () => {
 									size="lg"
 									className="h-14 w-full cursor-pointer bg-purple-600 font-semibold text-lg text-white shadow-lg shadow-purple-500/50 ring-2 ring-purple-400/50 ring-offset-2 ring-offset-slate-900 transition-all duration-300 hover:bg-purple-500 hover:shadow-purple-400/60 hover:shadow-xl active:scale-[0.98]"
 								>
-									まとめて占う
+									占う
 								</Button>
 								{formError && (
 									<p role="alert" className="text-center text-red-300 text-sm">
 										{formError}
 									</p>
 								)}
-								<p className="text-center text-purple-300/50 text-xs leading-relaxed">
-									性別・生まれた時刻・出生地は使いません。
-									<br />
-									入力内容はサーバーに保存されません。
-								</p>
 							</form>
 						</Form>
 					</div>

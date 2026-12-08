@@ -27,7 +27,11 @@ const baseFacts: ReadingFacts = {
 	elementCounts: [1, 3, 1, 1, 0],
 	birthdate: { year: 1990, month: 7, day: 15 },
 	lifePath: 5,
-	birthColor: { name: "ひまわりイエロー", hex: "#f6c933" },
+	birthColor: {
+		name: "ひまわりイエロー",
+		hex: "#f6c933",
+		message: "笑顔でみんなを照らすムードメーカーの色。",
+	},
 	caution: { from: 2030, to: 2032 },
 	today: { year: 2026, month: 12, day: 8 },
 };
@@ -90,10 +94,10 @@ describe("統合鑑定", () => {
 		expect(weakness?.body).toContain("休む・ゆだねる気");
 	});
 
-	test("ラッキーカラーは誕生日カラー、差し色は少ない気を補う色", () => {
+	test("誕生日カラーはそのまま出し、ラッキーカラーは少ない気を補う色", () => {
 		const r = buildReading(baseFacts);
-		expect(r.lucky.colorName).toBe("ひまわりイエロー");
-		expect(r.lucky.subColorName).toBe("ネイビー");
+		expect(r.birthColor.name).toBe("ひまわりイエロー");
+		expect(r.lucky.colorName).toBe("ネイビー");
 		expect(r.lucky.number).toBe(5);
 	});
 
