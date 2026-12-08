@@ -63,8 +63,13 @@ export const ReadingHero = ({
 
     <p className="leading-loose">{reading.essence}</p>
 
-    <p className="border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
-      {reading.birthColor.name}は、{reading.birthColor.message}
-    </p>
+    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {reading.birthColor.name}は、{reading.birthColor.message}
+      </p>
+      <p className="shrink-0 self-end font-display text-sm tracking-widest text-seal">
+        いまいまい占い
+      </p>
+    </div>
   </section>
 );
