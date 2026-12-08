@@ -8,4 +8,7 @@ export const NUMERALS: readonly [string, ...string[]] = [
   "六",
   "七",
   "八",
+  "九",
+  "十",
+  "十一",
 ];

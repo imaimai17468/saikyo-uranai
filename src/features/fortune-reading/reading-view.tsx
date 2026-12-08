@@ -5,6 +5,8 @@ import { NumberedSection } from "./numbered-section.tsx";
 import { NUMERALS } from "./numerals.content.ts";
 import { ReadingHero } from "./reading-hero.tsx";
 import type { ReadingSheetProps } from "./reading-hero.tsx";
+import { ReadingPoints } from "./reading-points.tsx";
+import { SectionOutlook } from "./section-outlook.tsx";
 
 /** The reading: the sheet at the top, then each section in turn. */
 export const ReadingView = (props: ReadingSheetProps) => {
@@ -22,13 +24,10 @@ export const ReadingView = (props: ReadingSheetProps) => {
           >
             <p className="leading-loose">{section.body}</p>
             {section.points.length > 0 && (
-              <ul className="flex flex-col gap-2 border-l border-border pl-4">
-                {section.points.map((point) => (
-                  <li key={point} className="leading-relaxed">
-                    {point}
-                  </li>
-                ))}
-              </ul>
+              <ReadingPoints points={section.points} />
+            )}
+            {section.outlook.length > 0 && (
+              <SectionOutlook text={section.outlook} />
             )}
           </NumberedSection>
         ))}
