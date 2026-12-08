@@ -1,11 +1,17 @@
-import { Option, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { calcShichu, shichuMethod, TSUHEN, tsuhenOf } from "./shichu.ts";
+import type { Ganzhi } from "@/domain/fortune/core/ganzhi.ts";
+import { calcShichu } from "./shichu.ts";
+
+const STEMS = "甲乙丙丁戊己庚辛壬癸";
+const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+
+const labelOf = (pillar: Ganzhi): string =>
+  `${STEMS.charAt(pillar.stem)}${BRANCHES.charAt(pillar.branch)}`;
 
 const pillarsOf = (raw: ReturnType<typeof calcShichu>): readonly string[] => [
-  raw.year.label,
-  raw.month.label,
-  raw.day.label,
+  labelOf(raw.year),
+  labelOf(raw.month),
+  labelOf(raw.day),
 ];
 
 describe(calcShichu, () => {
@@ -23,15 +29,6 @@ describe(calcShichu, () => {
     expect(pillarsOf(calcShichu(date))).toStrictEqual(pillars);
   });
 
-  it("should name 立春 when the birth day is the day of 立春", () => {
-    expect(
-      pipe(
-        calcShichu({ day: 4, month: 2, year: 2024 }).setsuiri,
-        Option.map((s) => s.name)
-      )
-    ).toStrictEqual(Option.some("立春"));
-  });
-
   it("should count six elements when the three pillars are read", () => {
     expect(
       calcShichu({ day: 15, month: 7, year: 1990 }).elementCounts.reduce(
@@ -39,29 +36,5 @@ describe(calcShichu, () => {
         0
       )
     ).toBe(6);
-  });
-});
-
-describe(tsuhenOf, () => {
-  it("should give 比肩 to 印綬 in order when the day stem is 甲", () => {
-    expect(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((stem) => tsuhenOf(0, stem))
-    ).toStrictEqual([...TSUHEN]);
-  });
-
-  it.each([
-    [0, "偏財"],
-    [3, "正官"],
-    [9, "傷官"],
-  ])("should give stem %i the god %s when the day stem is 庚", (stem, god) => {
-    expect(tsuhenOf(6, stem)).toBe(god);
-  });
-});
-
-describe(shichuMethod, () => {
-  it("should head the result with the day stem when the date is read", () => {
-    expect(shichuMethod({ day: 1, month: 1, year: 2000 }).headline).toBe(
-      "日干 戊（山）"
-    );
   });
 });

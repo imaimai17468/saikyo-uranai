@@ -1,7 +1,6 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
-import { normalizeNumber, luckOf } from "./number-meanings.ts";
-import { calcSeimei, seimeiMethod } from "./seimei.ts";
+import { personalityStrokes, seimeiMethod } from "./seimei.ts";
 import {
   findUnknownChars,
   lookupStrokes,
@@ -26,15 +25,15 @@ describe(lookupStrokes, () => {
   ])(
     "should count %s as %i strokes when the sources are looked up",
     (char, strokes) => {
-      expect(
-        Option.map(lookupStrokes(char, NO_OVERRIDES), (c) => c.strokes)
-      ).toStrictEqual(Option.some(strokes));
+      expect(lookupStrokes(char, NO_OVERRIDES)).toStrictEqual(
+        Option.some(strokes)
+      );
     }
   );
 
   it("should take the typed-in count when the character has an override", () => {
     expect(lookupStrokes("髙", new Map([["髙", 11]]))).toStrictEqual(
-      Option.some({ char: "髙", source: "manual", strokes: 11 })
+      Option.some(11)
     );
   });
 
@@ -65,12 +64,23 @@ describe(findUnknownChars, () => {
 });
 
 describe(parseStrokeOverrides, () => {
-  it.each(["髙:0", "あい:3", "x:abc", "髙:80", ":5", ""])(
-    "should skip the pair when it is %j",
-    (value) => {
-      expect(parseStrokeOverrides(value).size).toBe(0);
-    }
-  );
+  it.each(["髙:1", "髙:79"])("should keep the pair when it is %j", (value) => {
+    expect(parseStrokeOverrides(value).size).toBe(1);
+  });
+
+  it.each([
+    "髙:0",
+    "髙:-1",
+    "髙:1.5",
+    "あい:3",
+    "x:abc",
+    "髙:80",
+    ":5",
+    "髙:",
+    "",
+  ])("should skip the pair when it is %j", (value) => {
+    expect(parseStrokeOverrides(value).size).toBe(0);
+  });
 });
 
 describe(serializeStrokeOverrides, () => {
@@ -86,72 +96,67 @@ describe(serializeStrokeOverrides, () => {
   });
 });
 
-describe(calcSeimei, () => {
-  // 山3 田5 太4 郎9: 総格 21, the example name-reading guides use.
-  it("should give 天8 人9 地13 外12 総21 when the name is 山田太郎", () => {
-    expect(calcSeimei("山田", "太郎", NO_OVERRIDES)).toMatchObject({
-      frames: { chi: 13, gai: 12, jin: 9, sou: 21, ten: 8 },
-    });
-  });
-
-  // 林8 修10
-  it("should add a spirit stroke to each one-character name when the name is 林修", () => {
-    expect(calcSeimei("林", "修", NO_OVERRIDES)).toMatchObject({
-      frames: { chi: 11, gai: 2, jin: 18, sou: 18, ten: 9 },
-    });
-  });
-
-  // 佐7 々3 木4 / 光6
-  it("should add the spirit stroke to the given name alone when the name is 佐々木光", () => {
-    expect(calcSeimei("佐々木", "光", NO_OVERRIDES)).toMatchObject({
-      frames: { chi: 7, gai: 11, jin: 10, sou: 20, ten: 14 },
-    });
-  });
-
-  it("should name the uncounted character when the dictionary lacks it", () => {
-    expect(calcSeimei("髙橋", "一", NO_OVERRIDES)).toMatchObject({
-      unknownChars: ["髙"],
-    });
-  });
-
-  it("should count nothing when a name is empty", () => {
-    expect(calcSeimei("", "一", NO_OVERRIDES)).toMatchObject({
-      unknownChars: [],
-    });
-  });
+describe(personalityStrokes, () => {
+  it.each<readonly [string, string, Option.Option<number>]>([
+    // 田5 + 太4
+    ["山田", "太郎", Option.some(9)],
+    // 林8 + 修10
+    ["林", "修", Option.some(18)],
+    // 木4 + 光6
+    ["佐々木", "光", Option.some(10)],
+    ["髙橋", "一", Option.none()],
+    ["", "一", Option.none()],
+    ["山", "", Option.none()],
+    // 𠮷 stands after the given name's first character, which alone the 人格 reads.
+    ["山田", "太𠮷", Option.none()],
+  ])(
+    "should give %s %s the 人格 %o when the strokes are counted",
+    (sei, mei, expected) => {
+      expect(personalityStrokes(sei, mei, NO_OVERRIDES)).toStrictEqual(
+        expected
+      );
+    }
+  );
 });
 
 describe(seimeiMethod, () => {
-  it("should head the result with 総格 when the name is counted", () => {
-    expect(seimeiMethod("山田", "太郎", NO_OVERRIDES).headline).toBe(
-      "総格 21画（大吉）"
-    );
+  it("should read the theme from the 人格's last digit when the name is counted", () => {
+    expect(seimeiMethod("山田", "太郎", NO_OVERRIDES).themes).toStrictEqual([
+      "insight",
+    ]);
   });
+
+  it.each([
+    // 人格 10: 林8 + 二2
+    ["林", "二", "insight"],
+    // 人格 11: 林8 + 三3
+    ["林", "三", "care"],
+    // 人格 9: 林8 + 一1
+    ["林", "一", "insight"],
+    // 人格 13: 林8 + 田5
+    ["林", "田", "express"],
+    // 人格 14: 林8 + 光6
+    ["林", "光", "express"],
+    // 人格 15: 林8 + 花7
+    ["林", "花", "steady"],
+    // 人格 16: 林8 + 林8
+    ["林", "林", "steady"],
+    // 人格 17: 林8 + 郎9
+    ["林", "郎", "lead"],
+    // 人格 18: 林8 + 修10
+    ["林", "修", "lead"],
+    // 人格 12: 林8 + 太4
+    ["林", "太", "care"],
+  ])(
+    "should give %s %s the theme %s when its 人格 is read by the last digit",
+    (sei, mei, theme) => {
+      expect(seimeiMethod(sei, mei, NO_OVERRIDES).themes).toStrictEqual([
+        theme,
+      ]);
+    }
+  );
 
   it("should give no theme when a character is uncounted", () => {
     expect(seimeiMethod("髙橋", "一", NO_OVERRIDES).themes).toStrictEqual([]);
-  });
-});
-
-describe(normalizeNumber, () => {
-  it.each([
-    [81, 81],
-    [82, 2],
-    [161, 81],
-    [165, 5],
-  ])("should bring %i to %i when it is above 81", (n, normalized) => {
-    expect(normalizeNumber(n)).toBe(normalized);
-  });
-});
-
-describe(luckOf, () => {
-  it.each([
-    [1, "大吉"],
-    [4, "凶"],
-    [21, "大吉"],
-    [30, "半吉"],
-    [82, "凶"],
-  ])("should give %i strokes %s when looked up", (n, luck) => {
-    expect(luckOf(n)).toBe(luck);
   });
 });

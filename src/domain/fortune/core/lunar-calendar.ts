@@ -19,7 +19,7 @@ import {
   sunLongitude,
 } from "./astro.ts";
 import type { SimpleDate } from "./date.ts";
-import { compareDate, diffDays, jstDateOf, jstInstant, mod } from "./date.ts";
+import { diffDays, jstInstant, mod } from "./date.ts";
 
 export interface LunarDate {
   /** The month, 1 to 12. */
@@ -29,34 +29,29 @@ export interface LunarDate {
   readonly isLeap: boolean;
 }
 
-/** The month a principal term at `longitude` (a multiple of 30°) names. */
-export const monthFromChuki = (longitude: number): number =>
-  mod(Math.round(longitude / 30) + 1, 12) + 1;
+/**
+ * The month the `k`th principal term after 0° names, `k` from 1 (穀雨 at 30°,
+ * the third month) to 12 (春分 at 360°, the second).
+ */
+export const monthOfChuki = (k: number): number => mod(k + 1, 12) + 1;
 
-const previousMonth = (month: number): number => mod(month - 2, 12) + 1;
-
-const SEARCH_LIMIT_DAYS = 40;
-
-/** The date (a JST calendar day) in the lunisolar calendar. */
+/**
+ * The date (a JST calendar day) in the lunisolar calendar. The month is named
+ * after the first principal term after the month's first day, where the term
+ * falls before the next month starts, and after the term before it otherwise.
+ */
 export const toLunarDate = (date: SimpleDate): Option.Option<LunarDate> =>
   pipe(
     lunationContaining(date),
-    Option.flatMap(({ start, next }) => {
+    Option.map(({ start, next }): LunarDate => {
       const startInstant = jstInstant(start, 0);
-      const chukiLongitude = mod(
-        Math.floor(sunLongitude(startInstant) / 30) * 30 + 30,
-        360
-      );
+      const k = Math.floor(sunLongitude(startInstant) / 30) + 1;
+      const day = diffDays(start, date) + 1;
       return pipe(
-        searchSunLongitude(chukiLongitude, startInstant, SEARCH_LIMIT_DAYS),
-        Option.map((chuki) => {
-          const month = monthFromChuki(chukiLongitude);
-          const day = diffDays(start, date) + 1;
-          const holdsChuki = compareDate(jstDateOf(chuki), next) < 0;
-          if (holdsChuki) {
-            return { day, isLeap: false, month };
-          }
-          return { day, isLeap: true, month: previousMonth(month) };
+        searchSunLongitude(k * 30, startInstant, diffDays(start, next)),
+        Option.match({
+          onNone: () => ({ day, isLeap: true, month: monthOfChuki(k - 1) }),
+          onSome: () => ({ day, isLeap: false, month: monthOfChuki(k) }),
         })
       );
     })

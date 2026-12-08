@@ -1,4 +1,4 @@
-import { Array, Option, pipe } from "effect";
+import { Array, Function, Option, pipe } from "effect";
 import { mod } from "./date.ts";
 
 /**
@@ -11,5 +11,5 @@ export const pick = <T>(
 ): T =>
   pipe(
     Array.get(items, mod(index, items.length)),
-    Option.getOrElse(() => items[0])
+    Option.getOrElse(Function.constant(Array.headNonEmpty(items)))
   );

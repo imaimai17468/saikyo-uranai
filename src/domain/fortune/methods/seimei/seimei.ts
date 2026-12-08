@@ -1,125 +1,66 @@
 /**
- * Name reading by the five frames (五格) of the Kumazaki school, with the
- * spirit stroke (霊数):
- * - 天格: the strokes of the family name, plus 1 where it is one character
- * - 人格: the family name's last character plus the given name's first
- * - 地格: the strokes of the given name, plus 1 where it is one character
- * - 外格: 天格 + 地格 − 人格, spirit strokes included (総格 − 人格 where both
- *   names have two or more characters)
- * - 総格: every stroke of both names, without the spirit strokes
- * Strokes are counted as `strokes.ts` says.
+ * Name reading by the 人格 of the Kumazaki school's five frames: the strokes
+ * of the family name's last character and the given name's first. Strokes are
+ * counted as `strokes.ts` says, and a name holding a character no source gives
+ * a count for has no 人格.
  */
-import { Array, Data, Match, Option, pipe } from "effect";
+import { Array, Option, pipe } from "effect";
+import { mod } from "@/domain/fortune/core/date.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
 import type { MethodResult, ThemeKey } from "@/domain/fortune/types.ts";
-import { luckOf } from "./number-meanings.ts";
-import type { Luck } from "./number-meanings.ts";
 import { findUnknownChars, lookupStrokes, splitChars } from "./strokes.ts";
-import type { CharStroke, StrokeOverrides } from "./strokes.ts";
+import type { StrokeOverrides } from "./strokes.ts";
 
-export interface Frames {
-  readonly ten: number;
-  readonly jin: number;
-  readonly chi: number;
-  readonly gai: number;
-  readonly sou: number;
-}
+const strokesOf =
+  (overrides: StrokeOverrides) =>
+  (char: string): Option.Option<number> =>
+    lookupStrokes(char, overrides);
 
-export type SeimeiRaw = Data.TaggedEnum<{
-  Counted: { readonly frames: Frames };
-  Uncounted: { readonly unknownChars: readonly string[] };
-}>;
-
-const { Counted, Uncounted } = Data.taggedEnum<SeimeiRaw>();
-
-const sumOf = (chars: readonly CharStroke[]): number =>
-  Array.reduce(chars, 0, (total, char) => total + char.strokes);
-
-/** The spirit stroke a one-character name receives. */
-const spiritStroke = (chars: readonly CharStroke[]): number =>
-  Number(Array.length(chars) === 1);
-
-const framesOf = (
-  sei: readonly [CharStroke, ...CharStroke[]],
-  mei: readonly [CharStroke, ...CharStroke[]]
-): Frames => {
-  const ten = sumOf(sei) + spiritStroke(sei);
-  const chi = sumOf(mei) + spiritStroke(mei);
-  const jin = Array.lastNonEmpty(sei).strokes + Array.headNonEmpty(mei).strokes;
-  return { chi, gai: ten + chi - jin, jin, sou: sumOf(sei) + sumOf(mei), ten };
-};
-
-const countedChars = (
-  name: string,
-  overrides: StrokeOverrides
-): Option.Option<readonly [CharStroke, ...CharStroke[]]> =>
-  Array.match(
-    Array.getSomes(
-      Array.map(splitChars(name), (char) => lookupStrokes(char, overrides))
-    ),
-    {
-      onEmpty: () => Option.none(),
-      onNonEmpty: (chars) => Option.some(chars),
-    }
-  );
-
-/** The five frames, or the characters no source gives a stroke count for. */
-export const calcSeimei = (
+/** The 人格, or none where a character of the name has no stroke count. */
+export const personalityStrokes = (
   sei: string,
   mei: string,
   overrides: StrokeOverrides
-): SeimeiRaw => {
-  const unknownChars = findUnknownChars(sei + mei, overrides);
-  return pipe(
-    Option.liftPredicate(unknownChars, Array.isReadonlyArrayEmpty),
-    Option.flatMap(() =>
-      Option.all([countedChars(sei, overrides), countedChars(mei, overrides)])
+): Option.Option<number> =>
+  pipe(
+    Option.liftPredicate(
+      findUnknownChars(sei + mei, overrides),
+      Array.isReadonlyArrayEmpty
     ),
-    Option.match({
-      onNone: () => Uncounted({ unknownChars }),
-      onSome: ([seiChars, meiChars]) =>
-        Counted({ frames: framesOf(seiChars, meiChars) }),
-    })
+    Option.flatMap(() =>
+      Option.all([
+        pipe(Array.last(splitChars(sei)), Option.flatMap(strokesOf(overrides))),
+        pipe(Array.head(splitChars(mei)), Option.flatMap(strokesOf(overrides))),
+      ])
+    ),
+    Option.map(([last, first]) => last + first)
   );
-};
 
 /**
  * The theme of the 人格's element, read from its last digit as name reading
  * commonly does: 1 and 2 wood, 3 and 4 fire, 5 and 6 earth, 7 and 8 metal, 9
  * and 0 water.
  */
-const THEME_BY_LAST_DIGIT: readonly [ThemeKey, ...ThemeKey[]] = [
-  "insight",
-  "care",
+const THEME_BY_ELEMENT: readonly [ThemeKey, ...ThemeKey[]] = [
   "care",
   "express",
-  "express",
   "steady",
-  "steady",
-  "lead",
   "lead",
   "insight",
 ];
 
-const headlineOf = (total: number, luck: Luck): string =>
-  `総格 ${total}画（${luck}）`;
+const elementOfLastDigit = (strokes: number): number =>
+  Math.floor(mod(strokes - 1, 10) / 2);
 
-/** The method's result for the name `calcSeimei` takes. */
+/** The method's result for the name `personalityStrokes` takes. */
 export const seimeiMethod = (
-  ...name: Parameters<typeof calcSeimei>
-): MethodResult =>
-  pipe(
-    calcSeimei(...name),
-    Match.valueTags({
-      Counted: ({ frames }): MethodResult => ({
-        headline: headlineOf(frames.sou, luckOf(frames.sou)),
-        id: "seimei",
-        themes: [pick(THEME_BY_LAST_DIGIT, frames.jin % 10)],
-      }),
-      Uncounted: (): MethodResult => ({
-        headline: "画数を確認できない字があります",
-        id: "seimei",
-        themes: [],
-      }),
+  ...name: Parameters<typeof personalityStrokes>
+): MethodResult => ({
+  themes: pipe(
+    personalityStrokes(...name),
+    Option.match({
+      onNone: (): readonly ThemeKey[] => [],
+      onSome: (jin) => [pick(THEME_BY_ELEMENT, elementOfLastDigit(jin))],
     })
-  );
+  ),
+});

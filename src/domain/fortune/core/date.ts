@@ -62,21 +62,20 @@ export const fromDayNumber = (dayNumber: number): SimpleDate => {
   return { day, month, year };
 };
 
-export const isLeapYear = (year: number): boolean =>
-  (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+/** The leap years from year 1 up to and including `year`. */
+export const leapYearsThrough = (year: number): number =>
+  floorDiv(year, 4) - floorDiv(year, 100) + floorDiv(year, 400);
 
-const isSameDate = (a: SimpleDate, b: SimpleDate): boolean =>
-  a.year === b.year && a.month === b.month && a.day === b.day;
+const daysInMonth = ({ year, month }: SimpleDate): number =>
+  toDayNumber({ day: 1, month: month + 1, year }) -
+  toDayNumber({ day: 1, month, year });
 
-/** Whether the three numbers name a day the calendar has. */
+/** Whether the three whole numbers name a day the calendar has. */
 export const isValidDate = (date: SimpleDate): boolean =>
-  Number.isInteger(date.year) &&
-  Number.isInteger(date.month) &&
-  Number.isInteger(date.day) &&
   date.month >= 1 &&
   date.month <= 12 &&
   date.day >= 1 &&
-  isSameDate(fromDayNumber(toDayNumber(date)), date);
+  date.day <= daysInMonth(date);
 
 const ISO_DATE = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/u;
 
@@ -128,18 +127,3 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 /** The JST calendar day of an instant given in milliseconds since 1970-01-01T00:00Z. */
 export const jstDateOfEpochMillis = (millis: number): SimpleDate =>
   jstDateOf(millis / MILLISECONDS_PER_DAY - DAYS_TO_J2000 - 0.5);
-
-const MINUTES_PER_DAY = 1440;
-
-/** The JST time of day of an instant as `H時MM分`, rounded to the minute. */
-export const formatJstTime = (instant: number): string => {
-  const minutes = mod(
-    Math.round((instant + 0.5) * MINUTES_PER_DAY) + JST_OFFSET_HOURS * 60,
-    MINUTES_PER_DAY
-  );
-  return `${floorDiv(minutes, 60)}時${pad(minutes % 60, 2)}分`;
-};
-
-/** Whether `date` falls after `today`. */
-export const isAfter = (date: SimpleDate, today: SimpleDate): boolean =>
-  compareDate(date, today) > 0;

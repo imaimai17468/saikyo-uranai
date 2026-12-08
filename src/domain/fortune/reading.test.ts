@@ -188,10 +188,6 @@ describe(buildReading, () => {
     ).toBe(2);
   });
 
-  it("should add no quiet period note when the period has passed", () => {
-    expect(flowFor({ from: 2023, to: 2025 })).not.toContain("充電期");
-  });
-
   it("should name this year's and next year's personal years when the flow is read", () => {
     expect(flowFor(LATER_CAUTION)).toContain("今年（2026年）は「変化の年」。");
   });

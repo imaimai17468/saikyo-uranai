@@ -11,66 +11,21 @@
  * `stroke_count` by count, under the same licence; `scripts/build-kanji-strokes.py`
  * builds it.
  *
- * The kana counts are this app's own table, as each kana is written. A
- * dakuten adds 2, a handakuten 1, and a small kana counts as its full size.
+ * The kana counts are this app's own table, in `kana-strokes.values.ts`.
  */
 import { Array, Option, pipe, Record, String } from "effect";
 import kanjiData from "@/domain/fortune/data/kanji-strokes.json";
+import {
+  KANA_STROKES,
+  MARK_STROKES,
+  SMALL_KANA,
+} from "./kana-strokes.values.ts";
 
 const KANJI_STROKES: ReadonlyMap<string, number> = new Map(
   Array.flatMap(Record.toEntries(kanjiData.byStrokes), ([strokes, chars]) =>
     Array.map(Array.fromIterable(chars), (char) => [char, Number(strokes)])
   )
 );
-
-const kanaRow = (
-  chars: string,
-  strokes: readonly number[]
-): readonly (readonly [string, number])[] =>
-  Array.zip(Array.fromIterable(chars), strokes);
-
-/** The plain kana and the marks a name may hold, with their stroke counts. */
-const KANA_STROKES: ReadonlyMap<string, number> = new Map([
-  ...kanaRow("あいうえお", [3, 2, 2, 2, 3]),
-  ...kanaRow("かきくけこ", [3, 4, 1, 3, 2]),
-  ...kanaRow("さしすせそ", [3, 1, 2, 3, 2]),
-  ...kanaRow("たちつてと", [4, 2, 1, 1, 2]),
-  ...kanaRow("なにぬねの", [5, 3, 2, 2, 1]),
-  ...kanaRow("はひふへほ", [3, 1, 4, 1, 4]),
-  ...kanaRow("まみむめも", [3, 2, 3, 2, 3]),
-  ...kanaRow("やゆよ", [3, 2, 2]),
-  ...kanaRow("らりるれろ", [2, 2, 1, 2, 1]),
-  ...kanaRow("わゐゑをん", [2, 2, 3, 3, 1]),
-  ...kanaRow("アイウエオ", [2, 2, 3, 3, 3]),
-  ...kanaRow("カキクケコ", [2, 3, 2, 3, 2]),
-  ...kanaRow("サシスセソ", [3, 3, 2, 2, 2]),
-  ...kanaRow("タチツテト", [3, 3, 3, 3, 2]),
-  ...kanaRow("ナニヌネノ", [2, 2, 2, 4, 1]),
-  ...kanaRow("ハヒフヘホ", [2, 2, 1, 1, 4]),
-  ...kanaRow("マミムメモ", [2, 3, 2, 2, 3]),
-  ...kanaRow("ヤユヨ", [2, 2, 3]),
-  ...kanaRow("ラリルレロ", [2, 2, 2, 1, 3]),
-  ...kanaRow("ワヰヱヲン", [2, 4, 3, 3, 2]),
-  // The iteration mark is counted as written, in 3 strokes.
-  ...kanaRow("ー々ヶ", [1, 3, 3]),
-]);
-
-/** Each small kana and the full-size kana it counts as. */
-const SMALL_KANA: ReadonlyMap<string, string> = new Map(
-  Array.zip(
-    Array.fromIterable("ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ"),
-    Array.fromIterable("あいうえおつやゆよわアイウエオツヤユヨワ")
-  )
-);
-
-const DAKUTEN = "゙";
-const HANDAKUTEN = "゚";
-
-/** What a voicing mark adds to the kana it follows. */
-const MARK_STROKES: ReadonlyMap<string, number> = new Map([
-  [DAKUTEN, 2],
-  [HANDAKUTEN, 1],
-]);
 
 const plainKanaStrokes = (char: string): Option.Option<number> =>
   Option.fromNullishOr(KANA_STROKES.get(char));
@@ -81,7 +36,10 @@ const markedKanaStrokes = (char: string): Option.Option<number> => {
   return pipe(
     Option.all({
       base: pipe(Option.fromNullishOr(head), Option.flatMap(plainKanaStrokes)),
-      extra: Option.fromNullishOr(MARK_STROKES.get(mark ?? "")),
+      extra: pipe(
+        Option.fromNullishOr(mark),
+        Option.flatMap((value) => Option.fromNullishOr(MARK_STROKES.get(value)))
+      ),
     }),
     Option.filter(() => Array.isReadonlyArrayEmpty(rest)),
     Option.map(({ base, extra }) => base + extra)
@@ -89,20 +47,15 @@ const markedKanaStrokes = (char: string): Option.Option<number> => {
 };
 
 const kanaStrokes = (char: string): Option.Option<number> => {
-  const full = SMALL_KANA.get(char) ?? char;
+  const full = pipe(
+    Option.fromNullishOr(SMALL_KANA.get(char)),
+    Option.getOrElse(() => char)
+  );
   return pipe(
     plainKanaStrokes(full),
     Option.orElse(() => markedKanaStrokes(full))
   );
 };
-
-export type StrokeSource = "kanjidic" | "kana" | "manual";
-
-export interface CharStroke {
-  readonly char: string;
-  readonly strokes: number;
-  readonly source: StrokeSource;
-}
 
 /** Stroke counts the user typed in for characters the dictionary lacks. */
 export type StrokeOverrides = ReadonlyMap<string, number>;
@@ -117,27 +70,15 @@ export const splitChars = (text: string): readonly string[] =>
     String.replaceAll(VARIATION_AND_SPACE, "")(text.normalize("NFC"))
   );
 
-const strokeOf =
-  (char: string, source: StrokeSource) =>
-  (strokes: number): CharStroke => ({ char, source, strokes });
-
 /** The stroke count of one character, or none where nothing gives one. */
 export const lookupStrokes = (
   char: string,
   overrides: StrokeOverrides
-): Option.Option<CharStroke> =>
+): Option.Option<number> =>
   pipe(
     Option.fromNullishOr(overrides.get(char)),
-    Option.map(strokeOf(char, "manual")),
-    Option.orElse(() =>
-      pipe(
-        Option.fromNullishOr(KANJI_STROKES.get(char)),
-        Option.map(strokeOf(char, "kanjidic"))
-      )
-    ),
-    Option.orElse(() =>
-      pipe(kanaStrokes(char), Option.map(strokeOf(char, "kana")))
-    )
+    Option.orElse(() => Option.fromNullishOr(KANJI_STROKES.get(char))),
+    Option.orElse(() => kanaStrokes(char))
   );
 
 /** The characters of `text` no source gives a stroke count for, each once. */
@@ -160,10 +101,7 @@ export const parseStrokeCount = (value: string): Option.Option<number> =>
     Option.some(Number(value)),
     Option.filter(
       (strokes) =>
-        !String.isEmpty(value.trim()) &&
-        Number.isInteger(strokes) &&
-        strokes > 0 &&
-        strokes <= MAX_STROKES
+        Number.isInteger(strokes) && strokes > 0 && strokes <= MAX_STROKES
     )
   );
 

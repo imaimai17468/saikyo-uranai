@@ -7,8 +7,6 @@ import { scoreThemes } from "./themes.ts";
 import type { MethodResult, ThemeKey } from "./types.ts";
 
 const methodWith = (themes: readonly ThemeKey[]): MethodResult => ({
-  headline: "",
-  id: "seimei",
   themes,
 });
 
@@ -31,13 +29,13 @@ describe(scoreThemes, () => {
   it("should rank every theme by score then theme order when some themes go unnamed", () => {
     expect(
       Array.map(scoreThemes(METHODS), (entry) => entry.theme)
-    ).toStrictEqual(["care", "lead", "insight", "express", "steady", "free"]);
+    ).toStrictEqual(["lead", "care", "insight", "express", "steady", "free"]);
   });
 
-  it("should score a first theme 2 and a second 1 when the methods are added up", () => {
+  it("should score a theme once for each method naming it when the methods are added up", () => {
     expect(
       Array.map(scoreThemes(METHODS), (entry) => entry.score)
-    ).toStrictEqual([4, 3, 2, 0, 0, 0]);
+    ).toStrictEqual([2, 2, 1, 0, 0, 0]);
   });
 });
 
@@ -65,6 +63,15 @@ describe(runAllFortunes, () => {
     ).toStrictEqual(
       Option.some(["strength", "weakness", "work", "love", "money", "flow"])
     );
+  });
+
+  it("should carry the name and the birthdate when the input is read", () => {
+    expect(
+      pipe(
+        runAllFortunes(INPUT),
+        Option.map((report) => [report.sei, report.mei, report.birthdate])
+      )
+    ).toStrictEqual(Option.some(["山田", "太郎", INPUT.birthdate]));
   });
 
   it("should give the same reading when the same input is read twice", () => {

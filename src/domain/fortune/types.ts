@@ -16,22 +16,8 @@ export type ThemeKey =
   /** Freedom: enjoying change. */
   | "free";
 
-export type MethodId =
-  | "seimei"
-  | "numerology"
-  | "western"
-  | "sukuyo"
-  | "kyusei"
-  | "maya"
-  | "shichu"
-  | "rokusei"
-  | "birthColor";
-
 /** What one method contributes to the reading. */
 export interface MethodResult {
-  readonly id: MethodId;
-  /** The method's result in a few words, such as 「蟹座」 or 「ライフパス 5」. */
-  readonly headline: string;
-  /** The themes the result points to, strongest first, one or two. */
+  /** The themes the result points to; none where the method has no result. */
   readonly themes: readonly ThemeKey[];
 }

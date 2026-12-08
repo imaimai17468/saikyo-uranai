@@ -1,12 +1,11 @@
 /**
- * The themes added up across the methods. A method's first theme scores 2
- * and its second 1, so a theme more of the methods name scores higher; that
- * is the overlap the reading is built from.
+ * The themes added up across the methods: a theme scores one for each method
+ * that names it, so the overlap the reading is built from scores highest.
  */
 import { Array, Order, pipe } from "effect";
 import type { MethodResult, ThemeKey } from "@/domain/fortune/types.ts";
 
-/** The themes in the order a tie is broken by. */
+/** The themes in the order a tie keeps, since the sort is stable. */
 const THEME_ORDER: readonly [ThemeKey, ...ThemeKey[]] = [
   "lead",
   "care",
@@ -16,38 +15,22 @@ const THEME_ORDER: readonly [ThemeKey, ...ThemeKey[]] = [
   "free",
 ];
 
-export const THEME_LABELS = {
-  care: "寄りそう力",
-  express: "表現する力",
-  free: "変化を楽しむ力",
-  insight: "見抜く力",
-  lead: "先頭に立つ力",
-  steady: "積み上げる力",
-} satisfies Record<ThemeKey, string>;
-
 export interface ThemeScore {
   readonly theme: ThemeKey;
   readonly score: number;
 }
 
 const scoreOf = (methods: readonly MethodResult[], theme: ThemeKey): number =>
-  Array.reduce(
-    methods,
-    0,
-    (total, method) =>
-      total +
-      2 * Number(method.themes[0] === theme) +
-      Number(method.themes[1] === theme)
+  Array.length(
+    pipe(
+      methods,
+      Array.filter((method) => method.themes.includes(theme))
+    )
   );
 
 const byScore: Order.Order<ThemeScore> = Order.mapInput(
   Order.flip(Order.Number),
   (entry: ThemeScore) => entry.score
-);
-
-const byThemeOrder: Order.Order<ThemeScore> = Order.mapInput(
-  Order.Number,
-  (entry: ThemeScore) => THEME_ORDER.indexOf(entry.theme)
 );
 
 /**
@@ -60,5 +43,5 @@ export const scoreThemes = (
   pipe(
     THEME_ORDER,
     Array.map((theme) => ({ score: scoreOf(methods, theme), theme })),
-    Array.sortBy(byScore, byThemeOrder)
+    Array.sortBy(byScore)
   );

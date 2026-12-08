@@ -1,46 +1,34 @@
 import { describe, expect, it } from "vite-plus/test";
-import { BRANCHES } from "@/domain/fortune/core/ganzhi.ts";
-import { calcRokusei, nextCautionPeriod, rokuseiMethod } from "./rokusei.ts";
+import { calcRokusei, nextCautionPeriod } from "./rokusei.ts";
 
 describe(calcRokusei, () => {
-  it("should give 1912-02-03 the star number 46 when its day pair is counted", () => {
-    expect(calcRokusei({ day: 3, month: 2, year: 1912 }).starNumber).toBe(46);
-  });
-
-  it("should give 1993-08-20 the cautious years 戌亥子 when it is 土星−", () => {
-    expect(
-      calcRokusei({ day: 20, month: 8, year: 1993 }).cautionBranches.map(
-        (b) => BRANCHES[b]
-      )
-    ).toStrictEqual(["戌", "亥", "子"]);
-  });
-
-  it("should take the calendar year's branch when the birth is before 節分", () => {
-    expect(calcRokusei({ day: 10, month: 1, year: 1985 }).plus).toBeFalsy();
-  });
-
-  // 1970-02-13 is 甲子 (star 1, 土星), and 1970 is a 戌 year: the centre of 土星+.
-  it("should carry the paired star when the birth year is the centre branch", () => {
-    expect(
-      calcRokusei({ day: 13, month: 2, year: 1970 }).doubleStar
-    ).toBeTruthy();
-  });
-});
-
-describe(rokuseiMethod, () => {
   it.each([
-    [{ day: 3, month: 2, year: 1912 }, "木星＋"],
-    [{ day: 20, month: 8, year: 1993 }, "土星−"],
-  ])("should give %o the star %s when read", (date, star) => {
-    expect(rokuseiMethod(date).headline).toBe(star);
+    // Star number 46 (己酉) is 木星, and 1912 is a 子 year, so 木星+: 丑寅卯.
+    [
+      { day: 3, month: 2, year: 1912 },
+      { cautionStart: 1, star: 4 },
+    ],
+    // Star number 10 is 土星, and 1993 is a 酉 year, so 土星−: 戌亥子.
+    [
+      { day: 20, month: 8, year: 1993 },
+      { cautionStart: 10, star: 0 },
+    ],
+    // Before 節分 the calendar year still decides: 1985 is 丑, so 木星−: 寅卯辰.
+    [
+      { day: 10, month: 1, year: 1985 },
+      { cautionStart: 2, star: 4 },
+    ],
+  ])("should give %o the star and cautious years %o when read", (date, raw) => {
+    expect(calcRokusei(date)).toStrictEqual(raw);
   });
 });
 
 describe(nextCautionPeriod, () => {
   it.each([
-    [2026, { from: 2030, inProgress: false, to: 2032 }],
-    [2031, { from: 2030, inProgress: true, to: 2032 }],
-    [2032, { from: 2030, inProgress: true, to: 2032 }],
+    [2026, { from: 2030, to: 2032 }],
+    [2031, { from: 2030, to: 2032 }],
+    [2032, { from: 2030, to: 2032 }],
+    [2033, { from: 2042, to: 2044 }],
   ])("should give the period %o when 土星− looks from %i", (year, period) => {
     expect(
       nextCautionPeriod(calcRokusei({ day: 20, month: 8, year: 1993 }), year)

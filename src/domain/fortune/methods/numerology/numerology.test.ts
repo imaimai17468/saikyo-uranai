@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  birthdayNumber,
   lifePathNumber,
   numerologyMethod,
   reduceNumber,
@@ -37,21 +36,6 @@ describe(reduceNumber, () => {
     "should reduce %i to %i when masters are kept is %s",
     (n, keepMaster, reduced) => {
       expect(reduceNumber(n, keepMaster)).toBe(reduced);
-    }
-  );
-});
-
-describe(birthdayNumber, () => {
-  it.each([
-    [7, 7],
-    [11, 11],
-    [22, 22],
-    [29, 11],
-    [31, 4],
-  ])(
-    "should give day %i the birthday number %i when it is reduced",
-    (day, number) => {
-      expect(birthdayNumber({ day, month: 1, year: 2000 })).toBe(number);
     }
   );
 });

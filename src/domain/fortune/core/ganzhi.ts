@@ -1,6 +1,6 @@
 /**
  * The ten stems, the twelve branches and the sixty-day cycle (干支), and the
- * solar terms that start a month (節入り).
+ * solar month a date falls in.
  *
  * - A day's pair counts on from 1900-01-01, which is 甲戌 (index 10 from
  *   0). 1949-10-01 is 甲子 and 2000-01-01 is 戊午, as perpetual calendars give.
@@ -11,42 +11,11 @@
  *   立春.
  *
  * The input has no birth time, so a day the term starts on is read as a birth
- * at noon JST, and the term's instant is returned for the page to name.
+ * at noon JST.
  */
-import { Option, pipe } from "effect";
-import { sunBoundaryOnDay, sunLongitude } from "./astro.ts";
-import type { DayBoundary } from "./astro.ts";
+import { sunLongitude } from "./astro.ts";
 import { diffDays, jstInstant, mod } from "./date.ts";
 import type { SimpleDate } from "./date.ts";
-import { pick } from "./pick.ts";
-
-export const STEMS: readonly [string, ...string[]] = [
-  "甲",
-  "乙",
-  "丙",
-  "丁",
-  "戊",
-  "己",
-  "庚",
-  "辛",
-  "壬",
-  "癸",
-];
-
-export const BRANCHES: readonly [string, ...string[]] = [
-  "子",
-  "丑",
-  "寅",
-  "卯",
-  "辰",
-  "巳",
-  "午",
-  "未",
-  "申",
-  "酉",
-  "戌",
-  "亥",
-];
 
 /** A stem's element: 甲乙 wood, 丙丁 fire, 戊己 earth, 庚辛 metal, 壬癸 water. */
 export const stemElement = (stem: number): number => Math.floor(stem / 2);
@@ -61,19 +30,13 @@ export interface Ganzhi {
   readonly index: number;
   readonly stem: number;
   readonly branch: number;
-  readonly label: string;
 }
 
 export const ganzhi = (index: number): Ganzhi => {
   const i = mod(index, 60);
   const stem = i % 10;
   const branch = i % 12;
-  return {
-    branch,
-    index: i,
-    label: `${pick(STEMS, stem)}${pick(BRANCHES, branch)}`,
-    stem,
-  };
+  return { branch, index: i, stem };
 };
 
 /**
@@ -99,48 +62,28 @@ export interface SolarMonth {
   readonly solarYear: number;
   /** The month counted from 立春: 0 is 寅 and 11 is 丑. */
   readonly monthIndex: number;
-  /** The term that starts a month on this day, where one does. */
-  readonly setsuiriToday: Option.Option<DayBoundary>;
 }
 
-/** The names of the twelve terms that start a month, from 立春 at 315°. */
-const SETSU_NAMES: readonly [string, ...string[]] = [
-  "立春",
-  "啓蟄",
-  "清明",
-  "立夏",
-  "芒種",
-  "小暑",
-  "立秋",
-  "白露",
-  "寒露",
-  "立冬",
-  "大雪",
-  "小寒",
-];
+/** The solar months 子 and 丑, which close a solar year. */
+const CLOSING_MONTH_INDEXES: ReadonlySet<number> = new Set([10, 11]);
 
-/** The name of the term at `longitude` (315° and every 30° after it). */
-export const setsuName = (longitude: number): string =>
-  pick(SETSU_NAMES, Math.round(mod(longitude - 315, 360) / 30));
+/** The calendar months in which 子 and 丑 still belong to the year before. */
+const MONTHS_BEFORE_RISSHUN: ReadonlySet<number> = new Set([1, 2]);
 
-/** The months 子 and 丑 that January and February open on belong to the year before. */
+/**
+ * The months 子 and 丑 (from 大雪 in December to 立春) belong to the year
+ * before where they fall in January or February.
+ */
 const solarYearOf = (date: SimpleDate, monthIndex: number): number =>
-  date.year - Number(date.month <= 2 && monthIndex >= 10);
+  date.year -
+  Number(
+    CLOSING_MONTH_INDEXES.has(monthIndex) &&
+      MONTHS_BEFORE_RISSHUN.has(date.month)
+  );
 
 /** The solar month and year of the date, read as a birth at noon JST. */
 export const solarMonthOf = (date: SimpleDate): SolarMonth => {
   const longitude = sunLongitude(jstInstant(date, 12));
   const monthIndex = Math.floor(mod(longitude - 315, 360) / 30);
-  return {
-    monthIndex,
-    setsuiriToday: sunBoundaryOnDay(date, 30, 15),
-    solarYear: solarYearOf(date, monthIndex),
-  };
+  return { monthIndex, solarYear: solarYearOf(date, monthIndex) };
 };
-
-/** Whether the term starting a month on this day is 立春. */
-export const isRisshun = (boundary: Option.Option<DayBoundary>): boolean =>
-  pipe(
-    boundary,
-    Option.exists((value) => value.longitude === 315)
-  );

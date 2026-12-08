@@ -16,23 +16,12 @@
  * - The three cautious years (commonly called 大殺界): the centre is the first
  *   void branch for plus and the second for minus, with a year on either side;
  *   土星+ gives 酉戌亥 and 土星− 戌亥子.
- * - Someone born in a year of the centre branch is also said to carry the
- *   paired star (commonly called 霊合星).
  */
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { mod } from "@/domain/fortune/core/date.ts";
 import { calendarYearGanzhi, dayGanzhi } from "@/domain/fortune/core/ganzhi.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
 import type { MethodResult, ThemeKey } from "@/domain/fortune/types.ts";
-
-const ROKUSEI_STARS: readonly [string, ...string[]] = [
-  "土星",
-  "金星",
-  "火星",
-  "天王星",
-  "木星",
-  "水星",
-];
 
 /** Each star's theme, from 土星. */
 const STAR_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
@@ -45,34 +34,25 @@ const STAR_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
 ];
 
 export interface RokuseiRaw {
-  readonly starNumber: number;
+  /** The star, 0 for 土星 to 5 for 水星. */
   readonly star: number;
-  readonly plus: boolean;
-  /** The branches of the three cautious years: before, centre, after. */
-  readonly cautionBranches: readonly [number, number, number];
-  readonly doubleStar: boolean;
+  /** The branch of the first of the three cautious years. */
+  readonly cautionStart: number;
 }
 
 export const calcRokusei = (date: SimpleDate): RokuseiRaw => {
   const starNumber = dayGanzhi(date).index + 1;
   const star = Math.floor((starNumber - 1) / 10);
   const yearBranch = calendarYearGanzhi(date.year).branch;
-  const plus = yearBranch % 2 === 0;
-  // The first void branch: 戌 (10) for 土星, then 申, 午, 辰, 寅 and 子.
-  const centre = mod(10 - 2 * star + Number(!plus), 12);
-  return {
-    cautionBranches: [mod(centre - 1, 12), centre, mod(centre + 1, 12)],
-    doubleStar: yearBranch === centre,
-    plus,
-    star,
-    starNumber,
-  };
+  // The first void branch is 戌 (10) for 土星, then 申, 午, 辰, 寅 and 子, and
+  // a minus year (an odd branch) takes the second.
+  const centre = 10 - 2 * star + (yearBranch % 2);
+  return { cautionStart: mod(centre - 1, 12), star };
 };
 
 export interface CautionPeriod {
   readonly from: number;
   readonly to: number;
-  readonly inProgress: boolean;
 }
 
 /**
@@ -85,23 +65,10 @@ export const nextCautionPeriod = (
 ): CautionPeriod => {
   const earliest = todayYear - 2;
   const from =
-    earliest +
-    mod(raw.cautionBranches[0] - calendarYearGanzhi(earliest).branch, 12);
-  return { from, inProgress: from <= todayYear, to: from + 2 };
+    earliest + mod(raw.cautionStart - calendarYearGanzhi(earliest).branch, 12);
+  return { from, to: from + 2 };
 };
 
-const polarityMark = (plus: boolean): string => {
-  if (plus) {
-    return "＋";
-  }
-  return "−";
-};
-
-export const rokuseiMethod = (date: SimpleDate): MethodResult => {
-  const raw = calcRokusei(date);
-  return {
-    headline: `${pick(ROKUSEI_STARS, raw.star)}${polarityMark(raw.plus)}`,
-    id: "rokusei",
-    themes: [pick(STAR_THEMES, raw.star)],
-  };
-};
+export const rokuseiMethod = (date: SimpleDate): MethodResult => ({
+  themes: [pick(STAR_THEMES, calcRokusei(date).star)],
+});

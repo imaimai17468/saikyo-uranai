@@ -1,5 +1,5 @@
 /**
- * The Sun's and the Moon's positions, the new moons and the solar terms.
+ * The Sun's position, the new moons and the moment the Sun reaches a longitude.
  *
  * astronomy-engine (MIT License, Don Cross) does the astronomy: VSOP87 and
  * NOVAS, accurate to arc seconds for the Sun and to minutes for a new moon.
@@ -7,32 +7,25 @@
  *
  * An instant is a number of days of Universal Time since 2000-01-01T12:00Z,
  * the unit astronomy-engine takes in place of a `Date` (`jstInstant` in
- * `date.ts` builds one). The input carries no birth time, so a boundary is
- * judged by whether its instant falls between 0:00 and 24:00 JST of the day.
+ * `date.ts` builds one).
  */
 import {
-  EclipticGeoMoon,
   SearchMoonPhase,
   SearchSunLongitude,
   SunPosition,
 } from "astronomy-engine";
 import { Option, pipe } from "effect";
 import type { SimpleDate } from "./date.ts";
-import { addDays, jstDateOf, jstInstant, mod, toDayNumber } from "./date.ts";
+import { compareDate, jstDateOf, jstInstant } from "./date.ts";
+import {
+  LUNATION_LOOKBACK_HOURS,
+  NEW_MOON_SEARCH_DAYS,
+  PAST_NEW_MOON_DAYS,
+} from "./search-windows.values.ts";
 
 /** The Sun's apparent ecliptic longitude, in degrees from 0 to 360. */
 export const sunLongitude = (instant: number): number =>
-  mod(SunPosition(instant).elon, 360);
-
-/** The Moon's ecliptic longitude, in degrees from 0 to 360. */
-export const moonLongitude = (instant: number): number =>
-  mod(EclipticGeoMoon(instant).lon, 360);
-
-/** A longitude the Sun crosses, and the instant it does. */
-export interface DayBoundary {
-  readonly longitude: number;
-  readonly instant: number;
-}
+  SunPosition(instant).elon;
 
 /** A search's answer as an instant, or none where it found nothing. */
 const instantOf = (
@@ -53,38 +46,14 @@ export const searchSunLongitude = (
   from: number,
   limitDays: number
 ): Option.Option<number> =>
-  instantOf(SearchSunLongitude(mod(target, 360), from, limitDays));
-
-/**
- * The boundary at `offset + step * k` degrees the Sun crosses during the JST
- * day, where there is one. The solar terms that start a month (立春 at 315°
- * and every 30° after it) take `step` 30 and `offset` 15, and the signs of the
- * zodiac take `step` 30 and `offset` 0.
- */
-export const sunBoundaryOnDay = (
-  date: SimpleDate,
-  step: number,
-  offset: number
-): Option.Option<DayBoundary> => {
-  const start = jstInstant(date, 0);
-  const atStart = sunLongitude(start);
-  const atEnd = sunLongitude(jstInstant(date, 24));
-  const unwrappedEnd = atEnd + 360 * Number(atEnd < atStart);
-  const boundary = offset + step * (Math.floor((atStart - offset) / step) + 1);
-  return pipe(
-    Option.liftPredicate(boundary, (value) => value <= unwrappedEnd),
-    Option.flatMap((value) =>
-      pipe(
-        searchSunLongitude(value, start, 2),
-        Option.map((instant) => ({ instant, longitude: mod(value, 360) }))
-      )
-    )
-  );
-};
+  instantOf(SearchSunLongitude(target, from, limitDays));
 
 /** The first new moon at or after `from`. */
 const nextNewMoon = (from: number): Option.Option<number> =>
-  instantOf(SearchMoonPhase(0, from, 40));
+  instantOf(SearchMoonPhase(0, from, NEW_MOON_SEARCH_DAYS));
+
+const newMoonAfter = (newMoon: number): Option.Option<number> =>
+  nextNewMoon(newMoon + PAST_NEW_MOON_DAYS);
 
 /** The JST day a lunar month starts on, and the day the next one starts. */
 export interface Lunation {
@@ -92,42 +61,32 @@ export interface Lunation {
   readonly next: SimpleDate;
 }
 
-const MAX_NEW_MOONS_TO_SCAN = 4;
-
-const scanLunations = (
-  date: SimpleDate,
-  from: number,
-  previous: Option.Option<SimpleDate>,
-  remaining: number
-): Option.Option<Lunation> =>
-  pipe(
-    Option.liftPredicate(remaining, (count) => count > 0),
-    Option.flatMap(() => nextNewMoon(from)),
-    Option.flatMap((newMoon) => {
-      const newMoonDate = jstDateOf(newMoon);
-      if (toDayNumber(newMoonDate) > toDayNumber(date)) {
-        return pipe(
-          previous,
-          Option.map((start) => ({ next: newMoonDate, start }))
-        );
-      }
-      return scanLunations(
-        date,
-        newMoon + 1,
-        Option.some(newMoonDate),
-        remaining - 1
-      );
-    })
-  );
+const lunationFrom = (start: number, next: number): Lunation => ({
+  next: jstDateOf(next),
+  start: jstDateOf(start),
+});
 
 /**
  * The lunar month holding the date: the JST day of the new moon on or before
  * it, which a lunisolar calendar counts as the first, and the day of the next.
+ * The first new moon after the lookback falls on or before the date, and of
+ * the two after it, the first that falls after the date ends the month.
  */
 export const lunationContaining = (date: SimpleDate): Option.Option<Lunation> =>
-  scanLunations(
-    date,
-    jstInstant(addDays(date, -32), 0),
-    Option.none(),
-    MAX_NEW_MOONS_TO_SCAN
+  pipe(
+    nextNewMoon(jstInstant(date, -LUNATION_LOOKBACK_HOURS)),
+    Option.flatMap((first) =>
+      pipe(
+        newMoonAfter(first),
+        Option.flatMap((second) => {
+          if (compareDate(jstDateOf(second), date) > 0) {
+            return Option.some(lunationFrom(first, second));
+          }
+          return pipe(
+            newMoonAfter(second),
+            Option.map((third) => lunationFrom(second, third))
+          );
+        })
+      )
+    )
   );
