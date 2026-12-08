@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -13,6 +13,9 @@ import {
 	serializeStrokeOverrides,
 } from "@/lib/fortune/methods/seimei/strokes";
 import { FortuneFormFields } from "./FortuneFormFields";
+
+/** 確定後、入力が止まってから辞書にない字を判定するまでの待ち時間 */
+const UNKNOWN_CHAR_CHECK_DELAY_MS = 800;
 
 /** 入力された画数のうち、正しい数値だけを取り出す */
 const toOverrides = (
@@ -49,19 +52,31 @@ export const FortuneForm = () => {
 		control: form.control,
 		name: ["sei", "mei", "birthdate"],
 	});
-	const liveUnknownChars = findUnknownChars(`${sei}${mei}`);
-	// IME で変換している間は「いm」のような途中の文字が入るので、辞書にない字の判定を止めておく。
-	// 変換が始まった時点の結果を表示し続け、確定したら最新の文字で判定し直す。
-	const [frozenUnknownChars, setFrozenUnknownChars] = useState<string[] | null>(
-		null,
-	);
-	const unknownChars = frozenUnknownChars ?? liveUnknownChars;
+	const nameText = `${sei}${mei}`;
+	// 画数辞書にない字の判定（黄色いカード）は、入力の途中では行わない。
+	// - IME で変換している間（compositionstart〜compositionend）は判定しない
+	// - 確定後も、入力が止まって少したってから判定する（英字や記号が一瞬だけ入ってもカードを出さない）
+	// - 欄からフォーカスが外れたときと送信時は、その場で判定する
+	const [composing, setComposing] = useState(false);
+	const [checkedNameText, setCheckedNameText] = useState("");
+	useEffect(() => {
+		if (composing) return;
+		const timer = setTimeout(
+			() => setCheckedNameText(nameText),
+			UNKNOWN_CHAR_CHECK_DELAY_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [nameText, composing]);
+	const unknownChars = findUnknownChars(checkedNameText);
 	const [formError, setFormError] = useState<string | null>(null);
 
 	const onSubmit = (data: FortuneFormValues) => {
 		setFormError(null);
-		const overrides = toOverrides(data.strokes, unknownChars);
-		const missing = unknownChars.filter((ch) => overrides[ch] === undefined);
+		// 送信時は、待たずにいまの値で判定する
+		const currentUnknown = findUnknownChars(`${data.sei}${data.mei}`);
+		setCheckedNameText(`${data.sei}${data.mei}`);
+		const overrides = toOverrides(data.strokes, currentUnknown);
+		const missing = currentUnknown.filter((ch) => overrides[ch] === undefined);
 		if (missing.length > 0) {
 			form.setError("sei", {
 				message: `「${missing.join("・")}」の画数を入力してください`,
@@ -118,10 +133,18 @@ export const FortuneForm = () => {
 								action="/result"
 								method="get"
 								onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-								onCompositionStart={() =>
-									setFrozenUnknownChars(liveUnknownChars)
-								}
-								onCompositionEnd={() => setFrozenUnknownChars(null)}
+								onCompositionStart={() => setComposing(true)}
+								onCompositionEnd={() => setComposing(false)}
+								onBlur={(e) => {
+									const target = e.target;
+									if (
+										!composing &&
+										target instanceof HTMLInputElement &&
+										(target.name === "sei" || target.name === "mei")
+									) {
+										setCheckedNameText(nameText);
+									}
+								}}
 								className="space-y-6"
 								noValidate
 							>
