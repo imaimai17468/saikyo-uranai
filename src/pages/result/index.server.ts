@@ -8,4 +8,9 @@ export const loader = defineHandler((c) =>
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: "鑑定結果 | いまいまい占い" }));
+// The page's address carries the name and the birthdate, so search engines
+// are asked to leave it out.
+export const head = defineHead(() => ({
+  meta: [{ content: "noindex", name: "robots" }],
+  title: "鑑定結果 | いまいまい占い",
+}));
