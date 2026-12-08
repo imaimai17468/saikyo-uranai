@@ -199,6 +199,17 @@ describe(shownProblems, () => {
       [],
     ],
     [
+      "the missing stroke count once the form is sent",
+      {
+        checked: { mei: "𠮷男", sei: "鈴木" },
+        composing: "none",
+        submitted: true,
+        today: TODAY,
+        values: { ...FILLED, mei: "𠮷男", sei: "鈴木" },
+      },
+      ["strokes"],
+    ],
+    [
       "every missing field once the form is sent",
       {
         checked: UNCHECKED_NAMES,
@@ -241,8 +252,10 @@ describe(nameFieldOf, () => {
     expect(nameFieldOf(input)).toBe(field);
   });
 
-  it("should name nothing when the event comes from another element", () => {
-    expect(nameFieldOf(document.createElement("select"))).toBe("none");
+  it("should name nothing when the event comes from an element that is not an input", () => {
+    const select = document.createElement("select");
+    select.name = "sei";
+    expect(nameFieldOf(select)).toBe("none");
   });
 });
 
