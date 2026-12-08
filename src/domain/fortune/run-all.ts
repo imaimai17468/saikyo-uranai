@@ -1,0 +1,95 @@
+/** Every method run on one input, and the reading built from their results. */
+import { Option, pipe } from "effect";
+import type { SimpleDate } from "@/domain/fortune/core/date.ts";
+import {
+  birthColorMethod,
+  birthColorOf,
+} from "@/domain/fortune/methods/birth-color/birth-color.ts";
+import { kyuseiMethod } from "@/domain/fortune/methods/kyusei/kyusei.ts";
+import { mayaMethod } from "@/domain/fortune/methods/maya/maya.ts";
+import {
+  lifePathNumber,
+  numerologyMethod,
+} from "@/domain/fortune/methods/numerology/numerology.ts";
+import {
+  calcRokusei,
+  nextCautionPeriod,
+  rokuseiMethod,
+} from "@/domain/fortune/methods/rokusei/rokusei.ts";
+import { seimeiMethod } from "@/domain/fortune/methods/seimei/seimei.ts";
+import type { StrokeOverrides } from "@/domain/fortune/methods/seimei/strokes.ts";
+import {
+  calcShichu,
+  shichuMethod,
+} from "@/domain/fortune/methods/shichu/shichu.ts";
+import { sukuyoMethod } from "@/domain/fortune/methods/sukuyo/sukuyo.ts";
+import { westernMethod } from "@/domain/fortune/methods/western/western.ts";
+import { buildReading } from "@/domain/fortune/reading.ts";
+import type { Reading } from "@/domain/fortune/reading.ts";
+import { scoreThemes } from "@/domain/fortune/themes.ts";
+import type { MethodResult } from "@/domain/fortune/types.ts";
+
+export interface FortuneInput {
+  readonly sei: string;
+  readonly mei: string;
+  readonly birthdate: SimpleDate;
+  readonly strokeOverrides: StrokeOverrides;
+  /** Today in JST, which the quiet period and the year flow count from. */
+  readonly today: SimpleDate;
+}
+
+export interface FortuneReport {
+  readonly sei: string;
+  readonly mei: string;
+  readonly birthdate: SimpleDate;
+  /** The reading the result page shows. */
+  readonly reading: Reading;
+  /** Each method's result the reading was built from. */
+  readonly methods: readonly MethodResult[];
+}
+
+/**
+ * The report for the input, or none where an astronomical search found no
+ * answer (the lunisolar date needs a new moon and a principal term).
+ */
+export const runAllFortunes = (
+  input: FortuneInput
+): Option.Option<FortuneReport> => {
+  const date = input.birthdate;
+  return pipe(
+    sukuyoMethod(date),
+    Option.map((sukuyo): FortuneReport => {
+      const methods: readonly MethodResult[] = [
+        seimeiMethod(input.sei, input.mei, input.strokeOverrides),
+        numerologyMethod(date),
+        westernMethod(date),
+        sukuyo,
+        kyuseiMethod(date),
+        mayaMethod(date),
+        shichuMethod(date),
+        rokuseiMethod(date),
+        birthColorMethod(date),
+      ];
+      const color = birthColorOf(date);
+      return {
+        birthdate: date,
+        mei: input.mei,
+        methods,
+        reading: buildReading({
+          birthColor: {
+            hex: color.hex,
+            message: color.message,
+            name: color.name,
+          },
+          birthdate: date,
+          caution: nextCautionPeriod(calcRokusei(date), input.today.year),
+          elementCounts: calcShichu(date).elementCounts,
+          lifePath: lifePathNumber(date),
+          themes: scoreThemes(methods),
+          today: input.today,
+        }),
+        sei: input.sei,
+      };
+    })
+  );
+};
