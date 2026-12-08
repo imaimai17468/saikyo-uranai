@@ -1,73 +1,56 @@
-import { fetchFortuneResult } from "@/gateways/fortune/fortuneGateway";
-import { ResultPageAccordion } from "./ResultPageAccordion";
-import { ResultPageSidebar } from "./ResultPageSidebar";
+import Link from "next/link";
+import type { FortuneReport } from "@/lib/fortune/runAll";
+import { MethodCard } from "./MethodCard";
+import { SummaryCard } from "./SummaryCard";
 
 type ResultPageContentProps = {
-	name: string;
-	birthdate: string;
+	report: FortuneReport;
 };
 
 /**
  * 占い結果ページのメインコンテンツ（Server Component）
- * APIを呼び出して占い結果を取得し、表示する
- * @param name - ユーザー名
- * @param birthdate - 生年月日（YYYY-MM-DD形式）
+ * 計算はすべてサーバー側で行い、結果を表示するだけ
  */
-export const ResultPageContent = async ({
-	name,
-	birthdate,
-}: ResultPageContentProps) => {
-	// Server Componentで直接データフェッチ
-	const data = await fetchFortuneResult({ name, birthdate });
-
+export const ResultPageContent = ({ report }: ResultPageContentProps) => {
 	return (
-		<div className="space-y-8 pb-16">
-			{/* ヘッダー：劇的な演出 */}
-			<div className="relative py-16 text-center">
-				{/* 背景グロー */}
-				<div className="absolute inset-0 flex items-center justify-center">
-					<div className="h-64 w-64 rounded-full bg-purple-500/20 blur-3xl" />
-				</div>
-
-				{/* コンテンツ */}
-				<div className="relative space-y-4">
-					<h1 className="font-bold text-4xl md:text-5xl lg:text-6xl">
-						<span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">
-							{name}さんの占い結果
-						</span>
-					</h1>
-					<p className="text-lg text-purple-200/70">生年月日: {birthdate}</p>
-				</div>
+		<div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-6 md:py-10">
+			<div className="mx-auto max-w-3xl">
+				<SummaryCard report={report} />
 			</div>
 
-			{/* 総合結果セクション */}
-			<div className="relative mx-auto max-w-4xl">
-				<div className="rounded-2xl bg-gradient-to-br from-purple-900/40 to-pink-900/40 p-8 shadow-2xl shadow-purple-500/20 ring-1 ring-white/10 backdrop-blur-xl">
-					<div className="mb-4 flex items-center gap-3">
-						<span className="text-3xl">🔮</span>
-						<h2 className="bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text font-bold text-2xl text-transparent">
-							総合結果
-						</h2>
-					</div>
-					<p className="text-base text-purple-100/90 leading-relaxed">
-						{name}
-						さんは、多彩な才能と深い洞察力を持つ方です。10種類の占術すべてが、あなたの人生に訪れる素晴らしい可能性を示しています。
-						それぞれの占いから得られる知恵を統合することで、より豊かで充実した人生を歩むことができるでしょう。
-						以下の各占術の詳細をご覧いただき、あなたの人生の指針としてお役立てください。
-					</p>
+			<section aria-label="占いごとの結果" className="space-y-4">
+				<h2 className="text-center font-semibold text-lg text-purple-200">
+					占いごとの結果
+				</h2>
+				<div className="grid gap-4 md:grid-cols-2">
+					{report.methods.map((m) => (
+						<MethodCard key={m.id} method={m} />
+					))}
 				</div>
+			</section>
+
+			<div className="flex justify-center">
+				<Link
+					href="/"
+					className="inline-flex h-12 items-center rounded-xl bg-gradient-to-r from-purple-600 via-purple-500 to-pink-500 px-8 font-semibold text-white shadow-lg shadow-purple-500/30 ring-1 ring-purple-400/50 transition-all hover:shadow-xl active:scale-[0.97]"
+				>
+					別の人を占う
+				</Link>
 			</div>
 
-			{/* メインコンテンツ */}
-			<div className="flex flex-col gap-12 lg:flex-row">
-				{/* 左側：目次（Sticky） */}
-				<ResultPageSidebar />
-
-				{/* 右側：占い結果（Accordion） */}
-				<main className="min-w-0 flex-1">
-					<ResultPageAccordion results={data.results} />
-				</main>
-			</div>
+			<footer className="mx-auto max-w-3xl space-y-2 rounded-2xl bg-slate-950/40 p-5 text-slate-400 text-xs leading-relaxed ring-1 ring-white/5">
+				<p className="font-semibold text-slate-300">
+					計算について・データの出典
+				</p>
+				<p>
+					太陽・月の位置、節気、朔（新月）は astronomy-engine（MIT
+					License）で計算しています。旧暦は天保暦方式、日付は日本時間です。
+				</p>
+				<p>漢字の画数は KANJIDIC2（© EDRDG, CC BY-SA 4.0）を使っています。</p>
+				<p>
+					「いまいまい3キャラ診断」「いまいまいアニマル診断」「誕生日カラー」はこのアプリのオリジナルです。占いは楽しむためのもので、結果は参考としてお楽しみください。
+				</p>
+			</footer>
 		</div>
 	);
 };
