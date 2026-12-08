@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { FortuneReport } from "@/lib/fortune/runAll";
 import { MethodCard } from "./MethodCard";
-import { SummaryCard } from "./SummaryCard";
+import { ReadingHero } from "./ReadingHero";
+import { ReadingSections } from "./ReadingSections";
 
 type ResultPageContentProps = {
 	report: FortuneReport;
@@ -9,25 +10,34 @@ type ResultPageContentProps = {
 
 /**
  * 占い結果ページのメインコンテンツ（Server Component）
- * 計算はすべてサーバー側で行い、結果を表示するだけ
+ * 9 つの占いを統合した鑑定を主役に表示し、占いごとの内訳は折りたたみで下に置く
  */
 export const ResultPageContent = ({ report }: ResultPageContentProps) => {
 	return (
 		<div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-6 md:py-10">
-			<div className="mx-auto max-w-3xl">
-				<SummaryCard report={report} />
-			</div>
+			<div className="mx-auto max-w-3xl space-y-4">
+				<ReadingHero
+					sei={report.sei}
+					mei={report.mei}
+					birthdate={report.birthdate}
+					reading={report.reading}
+				/>
+				<ReadingSections reading={report.reading} />
 
-			<section aria-label="占いごとの結果" className="space-y-4">
-				<h2 className="text-center font-semibold text-lg text-purple-200">
-					占いごとの結果
-				</h2>
-				<div className="grid gap-4 md:grid-cols-2">
-					{report.methods.map((m) => (
-						<MethodCard key={m.id} method={m} />
-					))}
-				</div>
-			</section>
+				<details className="group rounded-2xl bg-slate-950/30 ring-1 ring-white/5">
+					<summary className="cursor-pointer select-none px-5 py-4 text-slate-400 text-sm">
+						占いごとの内訳を見る
+						<span className="ml-2 text-slate-500 text-xs">
+							この鑑定の根拠になった9つの占いの結果
+						</span>
+					</summary>
+					<div className="grid gap-3 px-3 pb-3 md:grid-cols-2">
+						{report.methods.map((m) => (
+							<MethodCard key={m.id} method={m} />
+						))}
+					</div>
+				</details>
+			</div>
 
 			<div className="flex justify-center">
 				<Link

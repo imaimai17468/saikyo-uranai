@@ -1,8 +1,8 @@
 /**
- * 総合まとめ
+ * テーマの集計
  *
  * 各占術の結果に付けた「テーマ」（types.ts の ThemeKey）を集計し、
- * 多くの占術が共通して示している傾向を上位 2 つ取り出して文章にする。
+ * 多くの占術が重なって示しているテーマほど高い得点にする（統合鑑定 reading.ts の材料）。
  * 1 つ目のテーマは 2 点、2 つ目は 1 点で数える。
  */
 import type { MethodResult, ThemeKey } from "@/lib/fortune/types";
@@ -58,13 +58,6 @@ export type ThemeScore = {
 	methods: string[];
 };
 
-export type Summary = {
-	top: ThemeScore[];
-	title: string;
-	text: string;
-	advice: string;
-};
-
 export const scoreThemes = (methods: MethodResult[]): ThemeScore[] => {
 	const map = new Map<ThemeKey, ThemeScore>();
 	for (const m of methods) {
@@ -83,30 +76,12 @@ export const scoreThemes = (methods: MethodResult[]): ThemeScore[] => {
 		"steady",
 		"free",
 	];
+	// 1 つも示されなかったテーマも得点 0 で入れておく（「足りない力」に使う）
+	for (const theme of order) {
+		if (!map.has(theme)) map.set(theme, { theme, score: 0, methods: [] });
+	}
 	return [...map.values()].sort(
 		(a, b) =>
 			b.score - a.score || order.indexOf(a.theme) - order.indexOf(b.theme),
 	);
-};
-
-export const buildSummary = (methods: MethodResult[]): Summary => {
-	const scores = scoreThemes(methods);
-	const [first, second] = scores;
-	if (!first) {
-		return { top: [], title: "", text: "", advice: "" };
-	}
-	const a = THEME_INFO[first.theme];
-	const total = methods.filter((m) => m.themes.length > 0).length;
-	const listed = first.methods.slice(0, 4).join("・");
-	let text = `${total}つの占いのうち${first.methods.length}つ（${listed}${first.methods.length > 4 ? "など" : ""}）が、あなたの「${a.label}」を指しています。${a.nature}が、あなたのいちばんの持ち味です。`;
-	if (second) {
-		const b = THEME_INFO[second.theme];
-		text += `さらに${second.methods.length}つの占いが「${b.label}」も示していて、${b.nature}もあわせ持っています。この2つがそろうと、あなたらしさがいちばん輝きます。`;
-	}
-	return {
-		top: second ? [first, second] : [first],
-		title: second ? `${a.label} × ${THEME_INFO[second.theme].label}` : a.label,
-		text,
-		advice: a.advice,
-	};
 };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { runAllFortunes } from "./runAll";
-import { buildSummary } from "./summary";
+import { scoreThemes } from "./summary";
 import type { MethodResult } from "./types";
 
 const fake = (name: string, themes: MethodResult["themes"]): MethodResult => ({
@@ -15,28 +15,51 @@ const fake = (name: string, themes: MethodResult["themes"]): MethodResult => ({
 	themes,
 });
 
-describe("総合まとめ", () => {
-	test("多くの占術が示すテーマが上位になる", () => {
-		const summary = buildSummary([
+describe("テーマの集計", () => {
+	test("多くの占術が示すテーマが上位になり、示されないテーマも0点で入る", () => {
+		const scores = scoreThemes([
 			fake("A", ["care"]),
 			fake("B", ["care", "lead"]),
 			fake("C", ["insight"]),
 			fake("D", ["lead"]),
 		]);
-		expect(summary.top.map((t) => t.theme)).toEqual(["care", "lead"]);
-		expect(summary.text).toContain("4つの占いのうち2つ");
+		expect(scores.map((t) => t.theme)).toEqual([
+			"care",
+			"lead",
+			"insight",
+			"express",
+			"steady",
+			"free",
+		]);
+		expect(scores.map((t) => t.score)).toEqual([4, 3, 2, 0, 0, 0]);
 	});
 });
 
 describe("全占術の一括計算", () => {
-	test("9種類の結果がそろい、総合が作られる", () => {
-		const report = runAllFortunes({
-			sei: "山田",
-			mei: "太郎",
-			birthdate: { year: 1990, month: 7, day: 15 },
-			today: { year: 2026, month: 12, day: 8 },
-		});
+	const input = {
+		sei: "山田",
+		mei: "太郎",
+		birthdate: { year: 1990, month: 7, day: 15 },
+		today: { year: 2026, month: 12, day: 8 },
+	};
+
+	test("9種類の内訳と、1本の統合鑑定が作られる", () => {
+		const report = runAllFortunes(input);
 		expect(report.methods).toHaveLength(9);
-		expect(report.summary.title.length).toBeGreaterThan(0);
+		expect(report.reading.title.length).toBeGreaterThan(0);
+		expect(report.reading.sections.map((s) => s.key)).toEqual([
+			"strength",
+			"weakness",
+			"work",
+			"love",
+			"money",
+			"flow",
+		]);
+	});
+
+	test("同じ入力なら同じ鑑定になる", () => {
+		expect(runAllFortunes(input).reading).toEqual(
+			runAllFortunes(input).reading,
+		);
 	});
 });
