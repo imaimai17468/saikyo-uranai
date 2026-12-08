@@ -21,7 +21,7 @@
       "devDependencies": {
         "@cloudflare/workers-types": "4.20260501.1",
         "@effect/tsgo": "0.74.3",
-        "@effect/vitest": "4.1.5",
+        "@effect/vitest": "4.2.1",
         "@nkzw/eslint-plugin": "2.0.0",
         "@shadcn/lint": "0.2.5",
         "@tailwindcss/vite": "4.3.5",
@@ -212,7 +212,7 @@
 
     "@effect/tsgo-win32-x64": ["@effect/tsgo-win32-x64@0.74.3", "", { "os": "win32", "cpu": "x64" }, "sha512-iwZzR0+TN4oETzKQQNNKBbKo9/bE2Lz6orMHgRF3c7EhSw0HnhgEXO21/TzeFDK6CUL5+4Vzx9chfvXOi5ERqg=="],
 
-    "@effect/vitest": ["@effect/vitest@4.1.5", "", { "peerDependencies": { "effect": "^4.1.5", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-18u1013wkJtSelk1ZYLc/5aUnluTQyDfi2hAemkJW1GQ9qXw4mtPSiSf0AXZPhesmGCvG1Dk2C4JYD2sz+R72w=="],
+    "@effect/vitest": ["@effect/vitest@4.2.1", "", { "peerDependencies": { "effect": "^4.2.1", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg=="],
 
     "@emnapi/core": ["@emnapi/core@1.11.2", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.2", "tslib": "^2.4.0" } }, "sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA=="],
 
