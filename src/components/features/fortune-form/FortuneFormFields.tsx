@@ -5,7 +5,6 @@ import type { UseFormReturn } from "react-hook-form";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
 	FormControl,
-	FormDescription,
 	FormField,
 	FormItem,
 	FormLabel,
@@ -29,7 +28,7 @@ const toIso = (date: Date): string =>
 
 /**
  * 占いフォームの入力欄
- * 姓・名・生年月日（必須）と、ふりがな（任意）、辞書にない字の画数入力
+ * 姓・名・生年月日と、辞書にない字の画数入力
  */
 export const FortuneFormFields = ({
 	form,
@@ -38,10 +37,10 @@ export const FortuneFormFields = ({
 	const [selectedDate, setSelectedDate] = useState<Date | undefined>();
 
 	const handleDateChange = (date: Date | undefined) => {
+		// 選択中の日をもう一度押すと undefined が来る（選択解除）。生年月日は消さずに残す
+		if (!date) return;
 		setSelectedDate(date);
-		form.setValue("birthdate", date ? toIso(date) : "", {
-			shouldValidate: true,
-		});
+		form.setValue("birthdate", toIso(date), { shouldValidate: true });
 	};
 
 	return (
@@ -137,54 +136,6 @@ export const FortuneFormFields = ({
 					</FormItem>
 				)}
 			/>
-
-			<details className="group rounded-xl bg-slate-800/30 p-4 ring-1 ring-white/5">
-				<summary className="cursor-pointer select-none text-purple-200 text-sm">
-					ふりがな（任意）
-					<span className="ml-2 text-purple-300/60 text-xs">
-						数秘術の「名前の数」を出すときに使います
-					</span>
-				</summary>
-				<div className="mt-4 grid grid-cols-2 gap-3">
-					<FormField
-						control={form.control}
-						name="seiKana"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel className="text-purple-200 text-xs">せい</FormLabel>
-								<FormControl>
-									<Input
-										placeholder="やまだ"
-										className={inputClass}
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-					<FormField
-						control={form.control}
-						name="meiKana"
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel className="text-purple-200 text-xs">めい</FormLabel>
-								<FormControl>
-									<Input
-										placeholder="はなこ"
-										className={inputClass}
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage />
-							</FormItem>
-						)}
-					/>
-				</div>
-				<FormDescription className="mt-3 text-purple-300/60 text-xs">
-					ひらがな・カタカナ・ローマ字で入力できます。かなはパスポート式のローマ字に変換します。
-				</FormDescription>
-			</details>
 		</>
 	);
 };

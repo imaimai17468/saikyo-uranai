@@ -5,12 +5,8 @@
  *   途中で 11・22・33 になったらマスターナンバーとして止める。
  *   例: 1990-07-15 → 1+9+9+0+0+7+1+5 = 32 → 3+2 = 5
  * - バースデー数: 生まれた日の数字を 1 桁になるまで足す（11・22 はそのまま）。
- * - ディスティニー数: 名前のローマ字（姓＋名）を下の変換表で数に置き換えて合計し、同様に還元。
- *     1: A J S / 2: B K T / 3: C L U / 4: D M V / 5: E N W
- *     6: F O X / 7: G P Y / 8: H Q Z / 9: I R
- * - ソウル数: 母音（A I U E O）だけを合計。
- * - パーソナリティ数: 子音だけを合計。
- * Y は子音として扱う（日本語のローマ字表記では Y は常に子音のため）。
+ * 名前から出す数（ディスティニー・ソウル・パーソナリティ数）は名前の読み（ローマ字）が必要で、
+ * 漢字からは読みを一意に決められないため出さない。
  */
 import type { SimpleDate } from "@/lib/fortune/core/date";
 import type { DetailRow, MethodResult, ThemeKey } from "@/lib/fortune/types";
@@ -38,33 +34,6 @@ export const lifePathNumber = ({ year, month, day }: SimpleDate): number => {
 export const birthdayNumber = ({ day }: SimpleDate): number => {
 	// 日は最大 31 なので 33 にはならない
 	return reduceNumber(day);
-};
-
-const LETTER_VALUE = (ch: string): number => {
-	const code = ch.charCodeAt(0) - 65; // A=0
-	return (code % 9) + 1;
-};
-
-const VOWELS = new Set(["A", "I", "U", "E", "O"]);
-
-export type NameNumbers = {
-	destiny: number;
-	soul: number;
-	personality: number;
-};
-
-export const nameNumbers = (romaji: string): NameNumbers | null => {
-	const letters = [...romaji.toUpperCase()].filter((c) => /[A-Z]/.test(c));
-	if (letters.length === 0) return null;
-	const total = (filter: (c: string) => boolean) =>
-		reduceNumber(
-			letters.filter(filter).reduce((a, c) => a + LETTER_VALUE(c), 0),
-		);
-	return {
-		destiny: total(() => true),
-		soul: total((c) => VOWELS.has(c)),
-		personality: total((c) => !VOWELS.has(c)),
-	};
 };
 
 type NumberText = { title: string; text: string; theme: ThemeKey };
@@ -138,19 +107,9 @@ export const NUMBER_TEXTS: Record<number, NumberText> = {
 	},
 };
 
-export type NumerologyInput = {
-	date: SimpleDate;
-	/** 姓名のローマ字（任意） */
-	romaji?: string | null;
-};
-
-export const numerologyMethod = ({
-	date,
-	romaji,
-}: NumerologyInput): MethodResult => {
+export const numerologyMethod = (date: SimpleDate): MethodResult => {
 	const lp = lifePathNumber(date);
 	const bd = birthdayNumber(date);
-	const names = romaji ? nameNumbers(romaji) : null;
 	const lpText = NUMBER_TEXTS[lp];
 	const bdText = NUMBER_TEXTS[bd];
 
@@ -166,29 +125,6 @@ export const numerologyMethod = ({
 			note: bdText.text,
 		},
 	];
-	const themes: ThemeKey[] = [lpText.theme];
-	if (names && romaji) {
-		const d = NUMBER_TEXTS[names.destiny];
-		details.push(
-			{
-				label: "ディスティニー数",
-				value: `${names.destiny}（${d.title}）`,
-				note: "社会での役割",
-			},
-			{
-				label: "ソウル数",
-				value: `${names.soul}（${NUMBER_TEXTS[names.soul].title}）`,
-				note: "心の奥の願い",
-			},
-			{
-				label: "パーソナリティ数",
-				value: `${names.personality}（${NUMBER_TEXTS[names.personality].title}）`,
-				note: "まわりから見えるあなた",
-			},
-			{ label: "ローマ字", value: romaji },
-		);
-		if (d.theme !== lpText.theme) themes.push(d.theme);
-	}
 
 	return {
 		id: "numerology",
@@ -198,13 +134,9 @@ export const numerologyMethod = ({
 		tagline: lpText.title,
 		description: lpText.text,
 		details,
-		notes: names
-			? [
-					"名前の数はパスポート式ヘボンのローマ字で計算しています（Yは子音扱い）。",
-				]
-			: [
-					"ふりがなを入力すると、名前から出す3つの数（ディスティニー・ソウル・パーソナリティ）も占えます。",
-				],
-		themes,
+		notes: [
+			"名前から出す数（ディスティニー数など）は名前の読みが必要なため、生年月日から出す2つの数で占っています。",
+		],
+		themes: [lpText.theme],
 	};
 };

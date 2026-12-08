@@ -40,8 +40,6 @@ export const FortuneForm = () => {
 			sei: "",
 			mei: "",
 			birthdate: "",
-			seiKana: "",
-			meiKana: "",
 			strokes: {},
 		},
 	});
@@ -63,10 +61,6 @@ export const FortuneForm = () => {
 			mei: data.mei.trim(),
 			birthdate: data.birthdate,
 		});
-		if (data.seiKana && data.meiKana) {
-			params.set("seiKana", data.seiKana.trim());
-			params.set("meiKana", data.meiKana.trim());
-		}
 		if (Object.keys(overrides).length > 0) {
 			params.set("strokes", serializeStrokeOverrides(overrides));
 		}

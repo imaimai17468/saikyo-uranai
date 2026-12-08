@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { runAllFortunes, toFullRomaji } from "./runAll";
+import { runAllFortunes } from "./runAll";
 import { buildSummary } from "./summary";
 import type { MethodResult } from "./types";
 
@@ -34,16 +34,9 @@ describe("全占術の一括計算", () => {
 			sei: "山田",
 			mei: "太郎",
 			birthdate: { year: 1990, month: 7, day: 15 },
-			seiKana: "やまだ",
-			meiKana: "たろう",
 			today: { year: 2026, month: 12, day: 8 },
 		});
 		expect(report.methods).toHaveLength(9);
-		expect(report.romaji).toBe("YAMADA TARO");
 		expect(report.summary.title.length).toBeGreaterThan(0);
-	});
-
-	test("ふりがなが片方だけならローマ字は作らない", () => {
-		expect(toFullRomaji("やまだ", "")).toBeNull();
 	});
 });

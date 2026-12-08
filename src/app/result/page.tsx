@@ -20,7 +20,7 @@ const MIN_DATE = { year: 1900, month: 1, day: 1 };
 
 /**
  * 占い結果ページ（Server Component）
- * URL パラメータ（姓・名・生年月日・任意のふりがな・手入力画数）から全占術を計算して表示する
+ * URL パラメータ（姓・名・生年月日・手入力画数）から全占術を計算して表示する
  */
 export default async function ResultPage({ searchParams }: ResultPageProps) {
 	const params = await searchParams;
@@ -52,8 +52,6 @@ export default async function ResultPage({ searchParams }: ResultPageProps) {
 		sei,
 		mei,
 		birthdate,
-		seiKana: first(params.seiKana),
-		meiKana: first(params.meiKana),
 		strokeOverrides: parseStrokeOverrides(first(params.strokes)),
 		today,
 	});

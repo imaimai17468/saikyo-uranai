@@ -1,11 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { kanaToRomaji } from "@/lib/fortune/core/romaji";
-import {
-	birthdayNumber,
-	lifePathNumber,
-	nameNumbers,
-	reduceNumber,
-} from "./numerology";
+import { birthdayNumber, lifePathNumber, reduceNumber } from "./numerology";
 
 describe("ライフパス数", () => {
 	test.each([
@@ -43,37 +37,5 @@ describe("バースデー数", () => {
 		[31, 4],
 	])("%i日生まれは %i", (day, expected) => {
 		expect(birthdayNumber({ year: 2000, month: 1, day })).toBe(expected);
-	});
-});
-
-describe("名前の数", () => {
-	test("TARO YAMADA の各数", () => {
-		// T2 A1 R9 O6 = 18, Y7 A1 M4 A1 D4 A1 = 18 → 合計36 → 9
-		// 母音: A1 O6 A1 A1 A1 = 10 → 1、子音: T2 R9 Y7 M4 D4 = 26 → 8
-		expect(nameNumbers("YAMADA TARO")).toEqual({
-			destiny: 9,
-			soul: 1,
-			personality: 8,
-		});
-	});
-});
-
-describe("かな→ローマ字（パスポート式）", () => {
-	test.each([
-		["やまだ", "YAMADA"],
-		["たろう", "TARO"],
-		["おおの", "ONO"],
-		["しゅんすけ", "SHUNSUKE"],
-		["かんぺい", "KAMPEI"],
-		["はっとり", "HATTORI"],
-		["まっちゃん", "MATCHAN"],
-		["ユウキ", "YUKI"],
-		["Hanako", "HANAKO"],
-	])("%s → %s", (kana, expected) => {
-		expect(kanaToRomaji(kana)).toBe(expected);
-	});
-
-	test("かなでも英字でもない入力は null", () => {
-		expect(kanaToRomaji("山田")).toBeNull();
 	});
 });
