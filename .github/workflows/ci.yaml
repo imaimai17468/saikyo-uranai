@@ -4,34 +4,325 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - main
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Each job pays the shared setup once and runs beside the others, so the run
+# takes as long as its slowest job rather than the sum of them. A new check
+# goes into the job whose length it fits, or into a job of its own listed in
+# the `needs` of `build` below, which the static job fails without.
 jobs:
-  build:
+  static:
+    name: static checks
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Setup Biome
-      uses: biomejs/setup-biome@v2
-      with:
-        version: latest
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
 
-    - name: Install bun
-      uses: oven-sh/setup-bun@v2
+      # Fails on vulnerabilities in direct dependencies, and fails when `bun audit`
+      # prints no JSON advisory report, which is what a registry or network error
+      # leaves. Transitive advisories are printed without blocking: patching them
+      # needs `overrides`, which add template debt, so direct deps are the audit
+      # boundary and the rest waits for upstream.
+      - name: Audit direct dependencies for known vulnerabilities
+        run: bun .github/scripts/dependency-audit/audit-dependencies.entry.ts
 
-    - name: Install dependencies
-      run: bun install
+      # Type-checks workflow expressions and validates action inputs, which YAML
+      # syntax checking alone does not reach. With no arguments it walks
+      # .github/workflows itself.
+      - name: Lint GitHub Actions workflows (actionlint)
+        run: actionlint
 
-    - name: Run Biome
-      run: bun run check
+      # The shell counterpart of the step above, over every tracked `*.sh`: the
+      # PreToolUse, Stop and SessionStart hooks and the two setup scripts.
+      - name: Lint the shell hooks and scripts (shellcheck)
+        run: bun run check:shell
 
-    - name: Run Tests
-      run: bun run test
+      # `bg-sidebar` and `text-chart-3` are tokens only src/styles.css defines,
+      # so sorting them proves the formatter resolved that stylesheet. When it
+      # cannot, oxfmt leaves the classes untouched and still exits 0, which no
+      # other step in this file would notice.
+      - name: Verify the formatter sorts Tailwind classes with the project theme
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The probe has to sit inside the repository, because the formatter
+          # discovers `fmt` from the config at the root. This step owns that
+          # path: it refuses to run rather than overwrite a tracked file and
+          # delete it out from under the steps below.
+          probe=src/tailwind-sort-probe.tsx
+          if [ -e "$probe" ]; then
+            echo "::error file=$probe::this path is reserved for the formatter probe"
+            exit 1
+          fi
+          trap 'rm -f "$probe"' EXIT
+          printf 'export const P = () => <div className="p-4 bg-sidebar flex text-chart-3" />;\n' > "$probe"
+          bunx vp fmt "$probe" > /dev/null
+          expected='export const P = () => <div className="flex bg-sidebar p-4 text-chart-3" />;'
+          if [ "$(cat "$probe")" != "$expected" ]; then
+            echo "::error::the formatter did not sort Tailwind classes; check fmt.sortTailwindcss in vite.config.ts"
+            echo "got:      $(cat "$probe")"
+            echo "expected: $expected"
+            exit 1
+          fi
 
-    - name: Run TypeScript Compiler
-      run: bun tsc
+      - name: Verify the toolchain pins agree with vite-plus
+        run: bun run check:pins
 
-    - name: Build Project
-      run: bun run build
+      - name: Check Claude frontmatter parses
+        run: bun scripts/claude-frontmatter/check-claude-frontmatter.entry.ts
+
+      - name: Check the build job waits on every other job
+        run: bun .github/scripts/ci-gate/check-ci-gate.entry.ts
+
+      - name: Detect unused code (fallow)
+        run: bun run dead-code
+
+      # The script rather than a bare `fallow dupes`, because the scope it
+      # passes is what the ceiling is measured over.
+      - name: Detect duplication (fallow)
+        run: bun run dupes
+
+  check:
+    name: format, lint, type and Effect checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # `vp check` runs format, lint and type checks in one pass, which is why
+      # this workflow has no separate tsc step. The script runs the Effect
+      # diagnostics `tsconfig.json` configures beside it.
+      - name: Run format, lint, type and Effect checks
+        run: bun run check
+
+  doctor:
+    name: react-doctor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # `bun run check` runs react-doctor's lint rules as an oxlint plugin, but
+      # its security-scan rules, such as `artifact-secret-leak`, run only in
+      # this CLI's file scan. `--no-score` keeps the diagnostics off the
+      # vendor's score API; the exit code is what gates.
+      - name: Scan React diagnostics (react-doctor)
+        run: bun run doctor --no-score
+
+  # Vitest's `--shard` splits the test files by count, whatever each one takes
+  # to run, so the shards' file counts differ by at most one. Adding an entry
+  # to `shard` adds a shard.
+  test-shard:
+    name: tests (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # A shard's tests reach only some branches of each source file, so this
+      # step turns the per-file branch threshold off and the tests job checks
+      # it on the merged report. The blob reporter prints nothing about a
+      # failure, which the default and github-actions reporters print here.
+      - name: Run this shard's tests
+        run: bun run test --coverage.thresholds.branches=0 --reporter=default --reporter=github-actions --reporter=blob --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      - name: Upload the shard's report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-shard-${{ matrix.shard }}
+          path: .vitest/blob
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    name: tests
+    needs: test-shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # Each shard names its blob after its index, so the reports land side by
+      # side in the directory `--merge-reports` reads.
+      - name: Download every shard's report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: test-shard-*
+          path: .vitest/blob
+          merge-multiple: true
+
+      - name: Merge the reports and check coverage
+        run: bun run test --merge-reports
+
+  bundle:
+    name: worker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # The build `void deploy` runs, without deploying, so a change that
+      # breaks the production bundle fails here.
+      - name: Build the Worker
+        run: bun run build
+
+  smoke:
+    name: smoke
+    runs-on: ubuntu-latest
+    # The smoke step starts a server and waits on it. Its own timers bound the
+    # boot and each request; this bounds whatever they cannot.
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # Boots the dev server and requests the routes scripts/smoke/smoke.expected.ts
+      # names. It reads no Cloudflare account.
+      - name: Boot the app and request its routes (smoke)
+        run: bun run smoke
+
+  # Runs mutation testing with Mootant and uploads its HTML report for
+  # reading. On a pull request it mutates the files the pull request changes
+  # that scripts/mutate/mutation-targets.ts names, and fails while one of them
+  # holds a mutant no test notices (Survived or NoCoverage), when the run
+  # printed no report, or when the run itself reported an error. On a push to
+  # main it mutates every target and only reports. The cache restored below
+  # reuses the verdict of every mutant whose code and tests are unchanged, so
+  # a run without it is the slow one, and its key changes with the
+  # dependencies and the test setup, which can change a verdict without
+  # changing either.
+  mutation:
+    name: mutation testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain and dependencies
+        uses: ./.github/actions/setup
+
+      # Mootant keys its cached verdicts on the modification time of this file
+      # of its own, and every install writes the file anew, so the time is
+      # pinned for a verdict cached by one run to match the next. The Mootant
+      # version is in bun.lock, which the cache key already reads.
+      - name: Pin the time Mootant keys its cache on
+        run: touch -m -d @0 node_modules/mootant/dist/core/cache/prepare-run-cache.js
+
+      - name: Restore the cached mutation verdicts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/mootant
+          key: mootant-${{ hashFiles('bun.lock', 'vitest.config.mts', 'mootant.config.ts', 'config/vitest/**', 'src/**/testing/**') }}-${{ github.sha }}
+          restore-keys: mootant-${{ hashFiles('bun.lock', 'vitest.config.mts', 'mootant.config.ts', 'config/vitest/**', 'src/**/testing/**') }}-
+
+      - name: Run mutation testing on every target
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        run: bun run mutate --html
+
+      # A two-dot diff from the base commit to the merge commit the checkout
+      # holds names the changed files, and the checkout fetches the merge
+      # commit alone, so the base commit is fetched first. `--diff-filter=d`
+      # leaves out a file the pull request deletes, which `bun run mutate`
+      # refuses as a path it cannot find. `--no-fast` runs
+      # each mutant on its own, because a kill in fast mode can come from
+      # state an earlier try left behind, and the run covers the changed files
+      # alone. Mootant exits non-zero on a run error and prints its details in
+      # the JSON alone, so the gate runs first and the details follow.
+      - name: Fail on a mutant no test notices in a changed file
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git diff -z --name-only --no-renames --diff-filter=d "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files"
+          bun .github/scripts/mutation-gate/list-changed-modules.entry.ts < "$RUNNER_TEMP/changed-files" > "$RUNNER_TEMP/modules"
+          if [ ! -s "$RUNNER_TEMP/modules" ]; then
+            echo "No file this pull request changes is mutated."
+            exit 0
+          fi
+          status=0
+          xargs -a "$RUNNER_TEMP/modules" -d '\n' bun run mutate --json --html --no-fast > "$RUNNER_TEMP/mutation.json" || status=$?
+          bun .github/scripts/mutation-gate/check-mutation-gate.entry.ts "$RUNNER_TEMP/mutation.json" < "$RUNNER_TEMP/changed-files"
+          if [ "$status" -ne 0 ]; then
+            jq '{diagnostics, errors: [.mutants[] | select(.status == "Error")]}' "$RUNNER_TEMP/mutation.json" || true
+            exit "$status"
+          fi
+
+      - name: Upload the mutation report
+        if: ${{ !cancelled() && hashFiles('.mootant/report.html') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: .mootant/report.html
+
+      - name: Save the cached mutation verdicts
+        if: ${{ !cancelled() && hashFiles('node_modules/.cache/mootant/**') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/mootant
+          key: mootant-${{ hashFiles('bun.lock', 'vitest.config.mts', 'mootant.config.ts', 'config/vitest/**', 'src/**/testing/**') }}-${{ github.sha }}
+
+  # Reports every job above as one check, which fails when any of them did not
+  # succeed. `!cancelled()` runs it after a failed job too, where
+  # a plain `needs` would skip it and leave the check with neither a pass nor
+  # a fail to report.
+  build:
+    name: build
+    if: ${{ !cancelled() }}
+    needs: [static, check, doctor, test-shard, test, bundle, smoke, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::a job this check waits on ended as $result"
+              exit 1
+            fi
+          done

@@ -1,0 +1,25 @@
+import { defineConfig } from "void/config";
+
+export default defineConfig({
+  cloudflare: { name: "saikyo-uranai" },
+  // A read must see every write committed before it, which a lagging
+  // replica does not, and omitting the option keeps replication as it was.
+  database: { readReplication: false },
+  head: {
+    // The app is in Japanese alone, and a browser translation rewriting the
+    // DOM under React breaks its updates.
+    htmlAttrs: { lang: "ja", translate: "no" },
+    link: [{ href: "/favicon.svg", rel: "icon", type: "image/svg+xml" }],
+    meta: [
+      { charset: "utf-8" },
+      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      { content: "notranslate", name: "google" },
+    ],
+  },
+  routing: { typedRoutes: true },
+  sourceDir: "src",
+  worker: {
+    compatibility_date: "2026-07-15",
+    compatibility_flags: ["nodejs_compat"],
+  },
+});

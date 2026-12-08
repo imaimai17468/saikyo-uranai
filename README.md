@@ -1,236 +1,99 @@
-# いまいまい最強占い
+# いまいまい占い
 
-姓（漢字）・名（漢字）・生年月日だけを入力すると、11の占いをまとめて計算し、1ページに表示する Web アプリです。
-AI は使わず、すべての結果を計算で出しています（`src/lib/fortune/`）。
+姓・名・生年月日の 3 つから、9 種類の占いを重ね合わせた 1 本の鑑定（本質、強みと気をつけたいこと、仕事、恋愛・人間関係、お金、今年と来年の運気、ラッキー）を出す Web アプリです。Void Pages で作り、Cloudflare Workers で動きます。
 
-| 占術 | 出すもの | 簡略化・注意 |
-|---|---|---|
-| 姓名判断 | 五格（天・人・地・外・総）と吉凶 | 新字体の実画数で数える熊崎式五格（霊数あり） |
-| 数秘術 | ライフパス数・バースデー数（ふりがながあればディスティニー・ソウル・パーソナリティ数） | マスターナンバー11/22/33。ローマ字はパスポート式ヘボン |
-| 西洋占星術 | 太陽星座・月星座（おおよそ） | 時刻なしなので正午で判定。境目の日と月星座の候補を明記 |
-| 宿曜占星術 | 本命宿（二十七宿） | 旧暦は天保暦方式。閏月は同じ月名の通常月の配当 |
-| 九星気学 | 本命星 | 立春区切り。立春当日は正午で判定し、注意書きを出す |
-| マヤ暦 | KIN・太陽の紋章・銀河の音 | ドリームスペル方式（2/29は2/28と同じKIN） |
-| 四柱推命 | 年柱・月柱・日柱、日干、通変星、中心星、五行 | 時柱なし。大運は性別が要るため出さない。節入りで月柱を切り替える |
-| 六つ星の運命星 | 土・金・火・天王・木・水星、±、静養期（一般に大殺界と呼ばれる3年） | 「六星占術」は登録商標のため名称・独自用語は使わない |
-| 干支と誕生日カラー | 生まれ年・日の干支、オリジナル36色 | 色の表と文言はオリジナル |
-| いまいまい3キャラ診断 | 素顔・外の顔・前世 | キャラ・計算式ともオリジナル |
-| いまいまいアニマル診断 | 12種のオリジナル動物 | 性別は使わない |
+計算はすべてサーバーで行い、同じ入力からはいつも同じ鑑定が出ます。結果の URL（`/result?sei=…&mei=…&birthdate=YYYY-MM-DD`）を開き直せば、同じ鑑定をもう一度読めます。
 
-性別・生まれた時刻・出生地は入力しません。
-
-### データの出典とライセンス
-
-- 漢字の画数: [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)（© The Electronic Dictionary Research and Development Group）を使用。ライセンスは [CC BY-SA 4.0](https://www.edrdg.org/edrdg/licence.html)。派生データ `src/lib/fortune/data/kanji-strokes.json` も CC BY-SA 4.0 です（生成: `scripts/build-kanji-strokes.py`）。辞書にない字は入力画面で画数を手入力できます。
-- 太陽・月の位置、節気、朔: [astronomy-engine](https://github.com/cosinekitty/astronomy)（MIT License）
-- 宿曜の朔日の宿の配当: 国立天文台 暦Wiki「二十八宿」
-- 占いの解説文・オリジナル診断の内容は、すべてこのリポジトリ用に書き下ろしたものです。
-
-### スクリーンショット
-
-| スマホ | デスクトップ |
-|---|---|
-| ![](docs/screenshots/result-phone-top.png) | ![](docs/screenshots/result-desktop-1440.png) |
-
----
-
-## テンプレートについて（元の README）
-
-
-Next.js 15 + TypeScript + Tailwind CSS + shadcn/ui を使用したモダンなWebアプリケーションテンプレートです。
-
-## 技術スタック
-
-- **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **UI Components**: shadcn/ui (Radix UI primitives)
-- **Authentication**: Supabase Auth
-- **Database**: PostgreSQL (Supabase) + Drizzle ORM
-- **Code Quality**: Biome (linting & formatting)
-- **Testing**: Vitest + Testing Library
-- **Storybook**: Component development & documentation
-- **Package Manager**: Bun
-- **Git Hooks**: Lefthook
-
-## 開発環境のセットアップ
-
-### 前提条件
-
-- Node.js 18.0.0 以上
-- Bun (推奨) または npm/yarn/pnpm
-- Supabaseアカウント
-- GitHubアカウント（OAuth認証用）
-- Googleアカウント（OAuth認証用）
-
-### クイックスタート
+## はじめる
 
 ```bash
-# リポジトリをクローンまたはテンプレートから作成
-git clone <your-repo-url>
-cd <your-repo-name>
-
-# 依存関係をインストール
-bun install
-
-# 環境変数の設定
-cp .env.example .env.local
+mise install    # Node / Bun などを mise.toml の版で入れる
+bun run setup   # 依存、git hooks、生成ファイル、.env を用意する
+bun run dev     # http://saikyo-uranai.localhost:1355 で開く
 ```
 
-### Supabaseのセットアップ
+`bun run dev` は Worker をローカルで動かすので、Cloudflare のアカウントは要りません。このアプリはシークレットを読まないので、`.env` は空のままで動きます。
 
-このテンプレートはSupabaseを使用した認証とデータ管理を実装しています。
+## よく使うコマンド
 
-#### 📖 ドキュメント
+| コマンド | すること |
+| --- | --- |
+| `bun run dev` | 開発サーバーを起動する |
+| `bun run check` | format・lint・型を検査する（`bun run check:fix` で直す） |
+| `bun run test` | テストを実行する（ファイルごとにブランチカバレッジ 100%） |
+| `bun run build` | デプロイと同じビルドを、デプロイせずに作る |
+| `bun run smoke` | 開発サーバーを起動して、各ルートが答えるかを確かめる |
+| `bunx shadcn@latest add <name>` | shadcn/ui の部品を足す |
 
-- **[データベースセットアップガイド](./docs/DATABASE_SETUP.md)** - Supabase + Drizzle ORMの設定手順
-- **[Supabaseを使わない場合](./docs/WITHOUT_SUPABASE.md)** - 認証機能が不要な場合
+## コードの置き場所
 
-#### 必要な設定
-
-Supabaseを使用する場合は、以下の設定が必要です：
-
-1. Supabaseプロジェクトの作成
-2. OAuth認証の設定（GitHub/Google）
-3. 環境変数の設定
-4. データベースとストレージのセットアップ
-
-### 開発サーバーの起動
-
-```bash
-bun run dev
-```
-
-http://localhost:3000 でアプリケーションにアクセスできます。
-
-## 利用可能なコマンド
-
-### 開発
-
-```bash
-bun run dev          # 開発サーバーを起動
-bun run build        # プロダクション用ビルド
-bun run start        # プロダクションサーバーを起動
-bun run typecheck    # TypeScript型チェック
-```
-
-### コード品質
-
-```bash
-bun run check        # Biome linter/formatter チェック
-bun run check:fix    # Biome 自動修正（unsafe修正含む）
-bun run format       # Biome フォーマットチェック
-bun run format:fix   # Biome 自動フォーマット
-```
-
-### テスト
-
-```bash
-bun run test         # Vitestでテスト実行
-```
-
-### Storybook
-
-```bash
-bun run storybook        # Storybook開発サーバーを起動 (http://localhost:6006)
-bun run build-storybook  # Storybookをビルド
-```
-
-## プロジェクト構成
+`src/` は FVSA（[Functional Vertical Slice Architecture](https://zenn.dev/imaimai17468/articles/c786a7991bc272)）の形で分けます。モジュールはまず使う機能のディレクトリに置き、2 つ目の機能が使うことになったときに、何を知っているかで `src/domain/`・`src/data/`・`src/shared/` のどれかへ移します。機能どうしは import し合わず、機能を組み合わせるのはページです。この向きは自作の lint（`tools/oxlint-plugins/arch-rules/`）が確かめます。
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── globals.css        # グローバルスタイル
-│   ├── layout.tsx         # ルートレイアウト
-│   └── page.tsx           # ホームページ
-├── components/
-│   ├── ui/                # shadcn/ui コンポーネント
-│   ├── shared/            # 共有コンポーネント
-│   └── features/          # 機能別コンポーネント
-└── lib/
-    └── utils.ts           # ユーティリティ関数
+├── pages/        # URL ごとのページ（Void Pages のファイルベースルーティング）。機能を組み合わせるだけ
+│   ├── _components/  # ルートのレイアウト、ヘッダー、テーマ
+│   ├── (home)/       # 入力フォーム。loader が今日の日付（日本時間）を渡す
+│   └── result/       # 鑑定結果。loader がクエリを読んで鑑定する
+├── routes/       # SNS で共有したときのプレビュー画像を返す /og
+├── middleware/   # すべてのリクエストに掛けるミドルウェア
+├── features/     # 機能ごとの平らなディレクトリ。テストはモジュールの隣に置く
+│   ├── fortune-form/    # 姓・名・生年月日のフォーム、辞書にない字の画数入力、送信前の検証
+│   ├── fortune-reading/ # 結果ページ。クエリの検証と鑑定を呼ぶサーバーモジュール、表示の部品
+│   ├── site-metadata/   # サイトの名前と説明、それを載せる head のタグと /og のプレビュー画像
+│   └── theme-toggle/    # テーマの切り替え
+├── domain/fortune/  # 占いの計算。入出力をしない純粋な関数だけ
+│   ├── core/        # 日付、天文計算（太陽・月の黄経、新月、節入り）、旧暦、干支
+│   ├── methods/     # 9 種類の占術（姓名判断、数秘術、西洋占星術、宿曜、九星、マヤ暦、四柱推命、六つ星、誕生日カラー）
+│   ├── themes.ts    # 占術が示すテーマの集計
+│   ├── reading.ts   # 集計から 1 本の鑑定文を組み立てる
+│   ├── run-all.ts   # 全占術を実行して鑑定を作る
+│   └── input.ts     # フォームと結果ページが共有する入力の検証
+├── data/         # どの機能にも属さない読み取り（今日の日付を Effect の Clock から読む）
+└── shared/       # 業務を知らないもの
+    ├── ui/              # shadcn/ui の部品（直下）と、自分で書いた共通の部品（page-title/）
+    ├── lib/             # 業務を知らない小さな処理（レスポンスヘッダー、クラス名の結合）
+    ├── infrastructure/  # リクエストの実行環境（makeRunHandler）とエラーの報告
+    └── testing/         # どこか 1 か所に属さないテスト用の道具
 ```
 
-## コーディング規約
+機能の中はディレクトリで分けず、ファイル名で役割を分けます。
 
-このプロジェクトは厳密なコーディング規約に従っています：
+- `*.server.ts`：サーバーだけで動くモジュール。Effect のプログラムを `makeRunHandler` で実行して loader に渡す
+- `*.tsx`：画面の部品
+- それ以外の `.ts`：部品とサーバーモジュールの両方が読むモジュール
 
-- **コンポーネント命名**: ディレクトリ名（kebab-case）とTSXファイル名（PascalCase）の対応
-- **インポート**: `@/` エイリアスを使用した絶対パス
-- **コード品質**: Biomeによる自動linting/formatting
-- **Git Hooks**: コミット前の自動品質チェック
+どこに何を置くかの決まりは、[AGENTS.md](./AGENTS.md) の Rules と `.claude/hooks/guidance/data-fetching.md` の Layers にあります。
 
-詳細は `CLAUDE.md` を参照してください。
+## 占いの計算について
 
-## Git Hooks
+- 日付は日本時間の暦日として扱い、実行する環境のタイムゾーンに左右されません。出生時刻は入力しないので、節入りや星座の境目は「その日の 0 時〜24 時のどこかで境界をまたぐか」で判定します。
+- 天文計算（太陽・月の位置、新月、節気）は [astronomy-engine](https://github.com/cosinekitty/astronomy)（MIT License）を使います。
+- 漢字の画数は [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)（© EDRDG、CC BY-SA 4.0）から作った `src/domain/fortune/data/kanji-strokes.json` を引きます。作り直すときは `python3 scripts/build-kanji-strokes.py <kanjidic2.xml.gz> src/domain/fortune/data/kanji-strokes.json` を実行します。辞書にない字は、フォームで画数を入力してもらいます。
+- 対応する生年月日は 1900 年 1 月 1 日から今日までです。
 
-Lefthookにより以下のフックが自動実行されます：
+## 次に読むもの
 
-- **Pre-commit**: `bun run check:fix` による自動修正
-- **Pre-push**: `bun run check` と `bun run typecheck` による品質チェック
+| 知りたいこと | 読むもの |
+| --- | --- |
+| デプロイ、ロールバック、シークレット | [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) |
+| このリポジトリの元になったテンプレートとの関係 | [docs/FORKING.md](./docs/FORKING.md) |
+| AI エージェントで開発するときの決まり | [AGENTS.md](./AGENTS.md) と `.claude/` |
 
-## shadcn/ui
+## 困ったとき
 
-shadcn/uiコンポーネントは `src/components/ui/` に配置されています。新しいコンポーネントを追加する場合：
+- `bun run dev` を起動していない間にページやルート（`src/pages/`・`src/routes/` のファイル）を足したり消したりしたときは、`bun run check` の前に `bun run generate-void` を実行してください。`.void/` にある URL の型を作り直します。
+- portless を通さずに起動するときは `PORTLESS=0 bun run dev` を使います。`http://localhost:5173` で開きます。
+- HTTPS で開くときは `bun run dev:https` を使います（443 番を使うので管理者権限が要ります）。HTTP と HTTPS を切り替える前に `bunx portless proxy stop` を実行してください。
+- worktree では URL にブランチ名の末尾が付きます（ブランチ `fix-ui` なら `http://fix-ui.saikyo-uranai.localhost:1355`）。
+- mise を使わないときは、`package.json` の `engines.node` を満たす Node と、`mise.toml` の版の Bun を入れてください。
 
-```bash
-bunx shadcn@latest add [component-name]
-```
+## 技術スタック
 
-## 認証機能
-
-このテンプレートには、Supabase Authを使用した認証機能が実装されています：
-
-- GitHub OAuth認証
-- Google OAuth認証
-- ログイン/ログアウト機能
-- 認証状態に応じたUIの出し分け
-- プロフィールアバターの表示
-
-### 認証フロー
-
-1. ユーザーが「Sign In」ボタンをクリック
-2. `/login`ページでGitHub/Googleログインボタンをクリック
-3. 選択したプロバイダーの認証画面にリダイレクト
-4. 認証成功後、`/auth/callback`でセッションを作成
-5. ホームページにリダイレクト
-
-## プロフィール機能
-
-ユーザーは自分のプロフィール情報を管理できます：
-
-### 機能一覧
-
-- **プロフィール表示**: `/profile`ページでユーザー情報を表示
-- **名前の編集**: 表示名を自由に変更可能
-- **アバター画像のアップロード**: 
-  - 最大5MBまでの画像ファイルをアップロード
-  - アップロード中のプログレス表示
-  - 即時プレビュー機能
-  - Supabase Storageに安全に保存
-
-### プロフィール編集フロー
-
-1. ヘッダーのユーザーメニューから「Profile」を選択
-2. `/profile`ページでプロフィール情報を確認
-3. アバター画像をクリックして新しい画像を選択
-4. 名前フィールドを編集
-5. 「Update Profile」ボタンで保存
-
-### 技術的な実装
-
-- **データ管理**: `public.users`テーブルでユーザー情報を管理
-- **画像保存**: Supabase Storageの`avatars`バケットに保存
-- **リアルタイムバリデーション**: Zodスキーマによる入力検証
-- **アクセシビリティ**: shadcn/uiのFormコンポーネントでWCAG準拠
-
-## 参考リンク
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Tailwind CSS](https://tailwindcss.com/docs)
-- [shadcn/ui](https://ui.shadcn.com/)
-- [Supabase Auth](https://supabase.com/docs/guides/auth)
-- [Biome](https://biomejs.dev/)
-- [Vitest](https://vitest.dev/)
-- [Storybook](https://storybook.js.org/)
+- フレームワーク: [Void](https://void.cloud) の Void Pages と `@void/react`（React 19）。データはページの loader が読む
+- サーバー側の処理: [Effect](https://effect.website) v4（機能の `*.server.ts` と `src/data/`）
+- 言語: TypeScript 7.1（beta）。型を使う lint と型検査は [tsrs](https://github.com/oxc-project/tsrs) が受け持つ
+- スタイル: Tailwind CSS v4、shadcn/ui
+- ホスティング: Cloudflare Workers（[Void](https://void.cloud) でデプロイ）
+- 検査とテスト: Vite+（oxlint・oxfmt）、Vitest（ファイルごとにブランチカバレッジ 100%）、Mootant（ミューテーションテスト）、fallow（使われていないコードと重複の検出）、React Doctor
+- パッケージマネージャー: Bun

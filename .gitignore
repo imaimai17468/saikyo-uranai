@@ -13,9 +13,12 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# next.js (legacy — keep until all clones are clean)
+.next/
+
+# vite
+/dist
+.vite/
 
 # production
 /build
@@ -32,14 +35,34 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!.env.local.example
+# Wrangler local secrets (not covered by the .env* glob);
+# glob also catches env-specific files like .dev.vars.staging
+.dev.vars*
+!.dev.vars.example
 
-# vercel
-.vercel
+# cloudflare
+.wrangler
+.void/
+.void-wrangler.jsonc
+.cloudflare/
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+
+# vitest reports and attachments
+.vitest/
 
 *storybook.log
 storybook-static
+
+# claude code runtime artifacts
+.claude/scheduled_tasks.lock
+.claude/.session-id
+# `claude --worktree` and `isolation: worktree` subagents check out here
+.claude/worktrees/
+
+# per-account ticket cost log that `bun .claude/skills/dispatch-run/scripts/orchestrate.ts record-*` appends to
+.claude/ticket-costs.jsonl
+
+# Mootant's HTML report, which holds the source code it mutated
+/.mootant/
