@@ -23,6 +23,10 @@ describe(mutationTargets, () => {
       ".github/scripts/mutation-gate/mutation-gate.test.ts",
     ],
     ["page copy", "src/features/home/home.content.ts"],
+    [
+      "fixed values",
+      "src/domain/fortune/methods/seimei/kana-strokes.values.ts",
+    ],
     ["a component", "src/features/home/home-page.tsx"],
     ["what the smoke run expects", "scripts/smoke/smoke.expected.ts"],
     ["a page's server file", "src/pages/profile/index.server.ts"],
@@ -95,7 +99,7 @@ describe(mutateCommand, () => {
     expect(
       mutateCommand(
         ["src/shared/lib"],
-        ["src/shared/lib/utils.ts", "src/libs.ts"]
+        ["src/shared/lib/utils.ts", "src/shared/libs.ts"]
       )
     ).toStrictEqual({ args: ["run", "src/shared/lib/utils.ts"], kind: "run" });
   });

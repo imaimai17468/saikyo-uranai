@@ -19,6 +19,10 @@ const NOT_MUTATED = [
   // A `*.content.ts` module holds page copy alone, so its mutants change the
   // text rather than what the code does.
   "src/**/*.content.ts",
+  // A `*.values.ts` module holds fixed values a calculation takes as given,
+  // such as a reference table or the window an astronomy search runs over,
+  // so its mutants change a value rather than what the code does.
+  "src/**/*.values.ts",
   // A `*.expected.ts` module holds the answers the smoke run compares a live
   // dev server against, which no unit test reads.
   "scripts/**/*.expected.ts",
