@@ -61,7 +61,7 @@
     "@vitejs/plugin-react": "6.0.3",
     "@vitest/coverage-v8": "5.1.0",
     "cf": "1.0.0-rc.7",
-    "fallow": "3.34.1",
+    "fallow": "3.54.0",
     "fast-check": "4.11.0",
     "jsdom": "30.0.1",
     "mootant": "0.2.0",
