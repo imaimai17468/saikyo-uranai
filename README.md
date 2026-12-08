@@ -51,7 +51,7 @@ src/
 │   └── input.ts     # フォームと結果ページが共有する入力の検証
 ├── data/         # どの機能にも属さない読み取り（今日の日付を Effect の Clock から読む）
 └── shared/       # 業務を知らないもの
-    ├── ui/              # shadcn/ui の部品（直下）と、自分で書いた共通の部品（page-title/）
+    ├── ui/              # shadcn/ui の部品
     ├── lib/             # 業務を知らない小さな処理（レスポンスヘッダー、クラス名の結合）
     ├── infrastructure/  # リクエストの実行環境（makeRunHandler）とエラーの報告
     └── testing/         # どこか 1 か所に属さないテスト用の道具
@@ -71,6 +71,7 @@ src/
 - 天文計算（太陽・月の位置、新月、節気）は [astronomy-engine](https://github.com/cosinekitty/astronomy)（MIT License）を使います。
 - 漢字の画数は [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)（© EDRDG、CC BY-SA 4.0）から作った `src/domain/fortune/data/kanji-strokes.json` を引きます。作り直すときは `python3 scripts/build-kanji-strokes.py <kanjidic2.xml.gz> src/domain/fortune/data/kanji-strokes.json` を実行します。辞書にない字は、フォームで画数を入力してもらいます。
 - 対応する生年月日は 1900 年 1 月 1 日から今日までです。
+- 姓と名は漢字（々を含む）だけを受け付けます。ひらがな・カタカナ・英字・数字・記号・空白は入力エラーになります。
 
 ## 次に読むもの
 

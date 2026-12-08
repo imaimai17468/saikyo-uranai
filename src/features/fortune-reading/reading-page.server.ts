@@ -1,8 +1,8 @@
-import { Effect, Function, Layer, Option, pipe, Record, String } from "effect";
+import { Array, Effect, Function, Layer, Option, pipe, Record } from "effect";
 import { todayInJst } from "@/data/today.ts";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { parseIsoDate } from "@/domain/fortune/core/date.ts";
-import { isBirthdateInRange, MAX_NAME_LENGTH } from "@/domain/fortune/input.ts";
+import { isBirthdateInRange, nameProblem } from "@/domain/fortune/input.ts";
 import { parseStrokeOverrides } from "@/domain/fortune/methods/seimei/strokes.ts";
 import type { Reading } from "@/domain/fortune/reading.ts";
 import { runAllFortunes } from "@/domain/fortune/run-all.ts";
@@ -38,7 +38,6 @@ const UNREADABLE = refused(REFUSALS.unreadable);
 const textOf = (query: ReadingQuery, key: string): string =>
   pipe(
     Record.get(query, key),
-    Option.map((value) => value.trim()),
     Option.getOrElse(() => "")
   );
 
@@ -50,10 +49,14 @@ export const readingPageProps = (
   const sei = textOf(query, "sei");
   const mei = textOf(query, "mei");
   const birthdate = parseIsoDate(textOf(query, "birthdate"));
-  if (String.isEmpty(sei) || String.isEmpty(mei) || Option.isNone(birthdate)) {
+  const problems = Array.getSomes([nameProblem(sei), nameProblem(mei)]);
+  if (problems.includes("missing") || Option.isNone(birthdate)) {
     return refused(REFUSALS.missing);
   }
-  if (sei.length > MAX_NAME_LENGTH || mei.length > MAX_NAME_LENGTH) {
+  if (problems.includes("notKanji")) {
+    return refused(REFUSALS.notKanji);
+  }
+  if (problems.includes("tooLong")) {
     return refused(REFUSALS.tooLong);
   }
   if (!isBirthdateInRange(birthdate.value, today)) {
