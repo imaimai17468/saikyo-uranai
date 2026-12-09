@@ -4,7 +4,7 @@
  * sign itself; it says only what the sign brings.
  */
 
-export interface SunSignText {
+interface SunSignText {
   /** The face a person shows, for the portrait. */
   readonly portrait: string;
   /** Who they are drawn to and how they build a bond, for love. */

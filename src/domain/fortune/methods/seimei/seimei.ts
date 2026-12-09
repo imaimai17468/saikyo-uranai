@@ -13,7 +13,7 @@ import { findUnknownChars, lookupStrokes, splitChars } from "./strokes.ts";
 import type { StrokeOverrides } from "./strokes.ts";
 
 /** The five frames of a name. */
-export interface Frames {
+interface Frames {
   readonly ten: number;
   readonly jin: number;
   readonly chi: number;

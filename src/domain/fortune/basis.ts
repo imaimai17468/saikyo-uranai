@@ -19,7 +19,7 @@ import {
 import type { ReadingFacts } from "./reading.ts";
 import { THEME_LABELS } from "./themes.content.ts";
 
-export type BasisKey = keyof typeof METHOD_NAMES;
+type BasisKey = keyof typeof METHOD_NAMES;
 
 /** One method and what it gave, such as 「九星気学」 and 「一白水星」. */
 export interface BasisEntry {

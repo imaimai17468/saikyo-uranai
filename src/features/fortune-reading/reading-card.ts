@@ -14,7 +14,7 @@ import {
 import type { IdentityMode, ReadingExport } from "./reading-export.ts";
 
 /** The width `text` takes when it is set in `font`. */
-export type MeasureText = (text: string, font: string) => number;
+type MeasureText = (text: string, font: string) => number;
 
 /** A rectangle from its top-left corner, and the colour it is drawn in. */
 interface CardRect {
@@ -41,7 +41,7 @@ export type CardOp =
       readonly align: "left" | "right" | "center";
     };
 
-export interface CardLayout {
+interface CardLayout {
   readonly width: number;
   readonly height: number;
   readonly ops: readonly CardOp[];

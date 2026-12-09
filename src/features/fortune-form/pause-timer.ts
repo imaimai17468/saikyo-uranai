@@ -1,5 +1,5 @@
 /** Something to run later, and the cleanup that cancels it. */
-export type Cancel = () => void;
+type Cancel = () => void;
 
 const NOTHING_TO_CANCEL: Cancel = () => {
   // Nothing was scheduled.

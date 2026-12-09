@@ -5,7 +5,7 @@
  */
 import type { ThemeKey } from "@/domain/fortune/types.ts";
 
-export interface ThemeAreaText {
+interface ThemeAreaText {
   readonly loveCaution: string;
   readonly relationsCaution: string;
   /** How money grows best for the theme. */
@@ -63,7 +63,7 @@ export const THEME_AREA_TEXTS = {
   },
 } satisfies Record<ThemeKey, ThemeAreaText>;
 
-export interface ElementAdviceText {
+interface ElementAdviceText {
   readonly work: string;
   readonly love: string;
   readonly relations: string;

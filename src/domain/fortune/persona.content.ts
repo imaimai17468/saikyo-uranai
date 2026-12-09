@@ -24,7 +24,7 @@ export interface WeakPoint {
   readonly cope: string;
 }
 
-export interface PersonaText {
+interface PersonaText {
   /** How a person this theme leads reads, in a few sentences. */
   readonly portrait: string;
   /** How the theme colours a person where it is second. */

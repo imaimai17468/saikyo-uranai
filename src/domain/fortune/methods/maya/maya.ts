@@ -67,7 +67,7 @@ const SEAL_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
 ];
 
 /** The solar seal, 0 for 赤い竜 to 19 for 黄色い太陽, and the galactic tone, 1 to 13. */
-export interface MayaSign {
+interface MayaSign {
   readonly seal: number;
   readonly tone: number;
 }

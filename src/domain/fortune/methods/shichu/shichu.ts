@@ -38,7 +38,7 @@ const tsuhenIndexOf = (dayStem: number, otherStem: number): number => {
   return relation * 2 + Number(dayStem % 2 !== otherStem % 2);
 };
 
-export interface ShichuRaw {
+interface ShichuRaw {
   readonly year: Ganzhi;
   readonly month: Ganzhi;
   readonly day: Ganzhi;
