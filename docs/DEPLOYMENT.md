@@ -6,6 +6,10 @@ Cloudflare **Workers** へのデプロイと、その後の切り戻し・秘密
 Void がコードの import から推測するリソースは無い。初回のデプロイが Worker を作り、
 その情報を `void.lock.json` に書く。
 
+本番は Custom Domain の https://uranai.imaim.ai で公開している。ドメインは
+`void.config.ts` の `cloudflare.routes` に書いてあり、`imaim.ai` のゾーンは
+デプロイ先と同じ Cloudflare アカウントにある。
+
 ## デプロイ
 
 ```bash
