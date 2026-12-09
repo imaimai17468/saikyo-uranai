@@ -25,7 +25,7 @@ import type { Route, RouteResult } from "./smoke.ts";
 const ROUTE: Route = {
   headers: {},
   location: null,
-  marker: "Sign in",
+  markers: ["Sign in"],
   method: "GET",
   path: "/login",
   status: 200,
@@ -156,7 +156,7 @@ describe("smoke", () => {
     const redirectRoute: Route = {
       headers: {},
       location: null,
-      marker: null,
+      markers: [],
       method: "GET",
       path: "/profile",
       status: 307,
@@ -169,7 +169,7 @@ describe("smoke", () => {
     const guarded: Route = {
       headers: {},
       location: "/login",
-      marker: null,
+      markers: [],
       method: "GET",
       path: "/profile",
       status: 307,
@@ -184,7 +184,7 @@ describe("smoke", () => {
     const guarded: Route = {
       headers: {},
       location: "/login",
-      marker: null,
+      markers: [],
       method: "GET",
       path: "/profile",
       status: 307,
@@ -199,7 +199,7 @@ describe("smoke", () => {
     expect(
       missedBy("", new Headers({ "transfer-encoding": "chunked, chunked" }), {
         ...ROUTE,
-        marker: null,
+        markers: [],
       })
     ).toStrictEqual(["Transfer-Encoding: chunked once (got chunked, chunked)"]);
   });
@@ -208,7 +208,7 @@ describe("smoke", () => {
     const route: Route = {
       headers: { "X-Frame-Options": "DENY" },
       location: "/login",
-      marker: "Sign in",
+      markers: ["Sign in"],
       method: "GET",
       path: "/login",
       status: 200,
@@ -271,17 +271,23 @@ describe("smoke", () => {
 
   it("should require the document headers when the route is a rendered page", () => {
     expect(
-      ROUTES.filter((route) => route.marker !== null).map(
+      ROUTES.filter((route) => route.markers.length > 0).map(
         (route) => route.headers
       )
     ).toStrictEqual([EXPECTED_DOCUMENT_HEADERS, EXPECTED_DOCUMENT_HEADERS]);
   });
 
-  it("should request both pages, the favicon and the preview image when the smoke run boots the Worker", () => {
+  it("should request both pages, the files crawlers and home screens read, and the preview image when the smoke run boots the Worker", () => {
     expect(ROUTES.map((route) => route.path)).toStrictEqual([
       "/",
       "/result?sei=%E4%BB%8A%E4%BA%95&mei=%E4%BF%8A%E6%A8%B9&birthdate=1990-01-15",
       "/favicon.svg",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/manifest.webmanifest",
+      "/apple-touch-icon.png",
+      "/icon-192.png",
+      "/icon-512.png",
       "/og",
     ]);
   });

@@ -12,7 +12,11 @@ export default defineConfig({
     // The app is in Japanese alone, and a browser translation rewriting the
     // DOM under React breaks its updates.
     htmlAttrs: { lang: "ja", translate: "no" },
-    link: [{ href: "/favicon.svg", rel: "icon", type: "image/svg+xml" }],
+    link: [
+      { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
+      { href: "/manifest.webmanifest", rel: "manifest" },
+    ],
     meta: [
       { charset: "utf-8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },

@@ -23,28 +23,38 @@ describe(siteHead, () => {
 
     expect(
       head.meta?.filter(
-        (tag) => tag.name !== "description" && tag.property !== "og:image:alt"
+        (tag) =>
+          tag.name !== "description" &&
+          tag.property !== "og:image:alt" &&
+          tag.name !== "twitter:image:alt"
       )
     ).toStrictEqual([
+      { content: "いまいまい占い", property: "og:site_name" },
+      { content: "ja_JP", property: "og:locale" },
       { content: "website", property: "og:type" },
       { content: SITE_METADATA.title, property: "og:title" },
       { content: SITE_METADATA.description, property: "og:description" },
       { content: "/login", property: "og:url" },
       { content: "/og", property: "og:image" },
+      { content: "image/png", property: "og:image:type" },
       { content: "1200", property: "og:image:width" },
       { content: "630", property: "og:image:height" },
       { content: "summary_large_image", name: "twitter:card" },
     ]);
   });
 
-  it("should read the image's name and summary out when a reader cannot see the preview", () => {
-    const alt = contentOf("/", "og:image:alt");
-
-    expect([
-      alt?.includes(SITE_METADATA.title),
-      alt?.includes(SITE_METADATA.description),
-    ]).toStrictEqual([true, true]);
-  });
+  it.each([["og:image:alt"], ["twitter:image:alt"]])(
+    "should read the image's name and tagline out in %s when a reader cannot see the preview",
+    (key) => {
+      expect(
+        siteHead("/").meta?.find(
+          (tag) => tag.property === key || tag.name === key
+        )?.content
+      ).toBe(
+        "いまいまい占い: 姓名と生年月日から、あなたの本質と今年と来年の運気の流れを読み解きます。"
+      );
+    }
+  );
 
   it.each([
     ["//evil.example/x"],

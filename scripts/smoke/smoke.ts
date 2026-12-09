@@ -22,18 +22,18 @@ interface RouteAnswer {
 /**
  * A route the run requests, by the method it requests it with. A HEAD reaches
  * the route's GET handler and answers its status and headers without reading
- * the body, so it names no marker.
+ * the body, so it names no markers.
  */
 export type Route =
   | (RouteAnswer & {
       /**
-       * Text only this route's own component renders, or null where the
-       * answer carries no body, as a redirect's does not.
+       * Text only this route's own page renders, or none where the answer
+       * carries no document, as a redirect's or a static file's does not.
        */
-      readonly marker: string | null;
+      readonly markers: readonly string[];
       readonly method: "GET";
     })
-  | (RouteAnswer & { readonly marker: null; readonly method: "HEAD" });
+  | (RouteAnswer & { readonly markers: readonly []; readonly method: "HEAD" });
 
 export type RouteResult =
   | {
@@ -50,9 +50,11 @@ export type RouteResult =
     };
 
 export const missingFrom = (body: string, route: Route): readonly string[] =>
-  route.marker === null
+  route.markers.length === 0
     ? []
-    : [CLOSING_TAG, route.marker].filter((needle) => !body.includes(needle));
+    : [CLOSING_TAG, ...route.markers].filter(
+        (needle) => !body.includes(needle)
+      );
 
 /** The headers the route names that the answer did not carry with that value. */
 export const missingHeaders = (
