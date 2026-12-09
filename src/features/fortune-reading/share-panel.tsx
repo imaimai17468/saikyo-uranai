@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useId, useState, useSyncExternalStore } from "react";
 import { Button } from "@/shared/ui/button";
 import type { ShareContent } from "./share-links.ts";
@@ -29,9 +30,16 @@ const SHARE_SITES = [
  * The buttons that pass the reading on: to X, to LINE, as a copied link, and
  * to the phone's own share sheet where the browser offers one. What they send
  * is shown above them, so the reader sees before sharing that it holds no name
- * and no birthdate.
+ * and no birthdate. `children` joins the same row of buttons, so a way of
+ * keeping the reading sits beside the ways of passing it on.
  */
-export const SharePanel = ({ share }: { readonly share: ShareContent }) => {
+export const SharePanel = ({
+  children,
+  share,
+}: {
+  readonly children?: ReactNode;
+  readonly share: ShareContent;
+}) => {
   const headingId = useId();
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const canShareNatively = useSyncExternalStore(
@@ -59,7 +67,7 @@ export const SharePanel = ({ share }: { readonly share: ShareContent }) => {
     <section aria-labelledby={headingId} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <h2 id={headingId} className="font-display text-xl tracking-wider">
-          この鑑定を伝える
+          この鑑定を伝える・残す
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           共有されるのは、下の一文とサイトのアドレスだけです。お名前と生年月日は含まれません。
@@ -71,7 +79,7 @@ export const SharePanel = ({ share }: { readonly share: ShareContent }) => {
         <p className="break-all text-muted-foreground">{share.url}</p>
       </blockquote>
 
-      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-2">
         {SHARE_SITES.map((site) => (
           <Button key={site.label} asChild variant="outline">
             <a
@@ -92,6 +100,7 @@ export const SharePanel = ({ share }: { readonly share: ShareContent }) => {
             ほかのアプリで共有
           </Button>
         )}
+        {children}
       </div>
 
       <output className="min-h-5 text-sm text-muted-foreground">

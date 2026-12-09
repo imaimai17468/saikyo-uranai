@@ -1,7 +1,7 @@
 import type { BasisEntry } from "@/domain/fortune/basis.ts";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { pick } from "@/domain/fortune/core/pick.ts";
-import { ExportPanel } from "./export-panel.tsx";
+import { ExportDialog } from "./export-dialog.tsx";
 import { FormLink } from "./form-link.tsx";
 import { LuckyList } from "./lucky-list.tsx";
 import { NumberedSection } from "./numbered-section.tsx";
@@ -22,7 +22,7 @@ export interface ReadingViewProps extends ReadingSheetProps {
 
 /**
  * The reading: the sheet at the top, then each section in turn, the ways to
- * share it, and the way to keep it.
+ * share it or keep it.
  */
 export const ReadingView = ({
   basis,
@@ -64,9 +64,9 @@ export const ReadingView = ({
         </NumberedSection>
       </div>
 
-      <SharePanel share={share} />
-
-      <ExportPanel doc={{ ...sheet, basis, readOn, siteUrl: share.url }} />
+      <SharePanel share={share}>
+        <ExportDialog doc={{ ...sheet, basis, readOn, siteUrl: share.url }} />
+      </SharePanel>
 
       <div className="flex justify-center">
         <FormLink>別の人を占う</FormLink>

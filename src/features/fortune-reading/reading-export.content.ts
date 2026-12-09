@@ -23,7 +23,7 @@ export const EXPORT_DIALOG_TEXTS = {
   saveImage: "PNG を保存",
   saveMarkdown: ".md を保存",
   title: "鑑定結果を書き出す",
-  trigger: "書き出す",
+  trigger: "書き出して保存",
 };
 
 /** What the image card carries about the person, by whether it is masked. */
@@ -39,10 +39,4 @@ export const EXPORT_STATUS_MESSAGES = {
   idle: "",
   imageFailed: "このブラウザでは画像を作れませんでした。",
   saved: "ダウンロードを始めました。",
-};
-
-/** What the section that opens the export dialog says. */
-export const EXPORT_PANEL_TEXTS = {
-  description: "Markdownか画像に書き出して手元に保存できます。",
-  heading: "この鑑定を残す",
 };
