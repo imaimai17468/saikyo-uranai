@@ -6,26 +6,83 @@ import {
   PREVIEW_IMAGE_RENDER_OPTIONS,
   previewImageCard,
 } from "./preview-image-card.ts";
+import { PREVIEW_SERIF_GLYPHS } from "./preview-serif-glyphs.values.ts";
 import { settledMarkup } from "./settled-markup.ts";
 import { SITE_METADATA } from "./site-metadata.content.ts";
 
+const drawnCard = settledMarkup(previewImageCard()).pipe(
+  Effect.map((markup) => new DOMParser().parseFromString(markup, "text/html"))
+);
+
+const textsOf = (card: Document, selector: string) =>
+  Array.from(card.querySelectorAll(selector), (element) =>
+    element.textContent.trim()
+  );
+
 describe(previewImageCard, () => {
   it.effect(
-    "should show the site's name as the heading over its summary when the image is drawn",
+    "should show the site's name as the heading over its tagline when the image is drawn",
     () =>
       Effect.gen(function* () {
-        const card = new DOMParser().parseFromString(
-          yield* settledMarkup(previewImageCard()),
-          "text/html"
-        );
+        const card = yield* drawnCard;
 
         expect({
-          heading: card.querySelector("main > h1")?.textContent.trim(),
-          summary: card.querySelector("main > h1 + p")?.textContent.trim(),
+          heading: card.querySelector("main h1")?.textContent.trim(),
+          tagline: textsOf(card, "main h1 + p > span"),
         }).toStrictEqual({
-          heading: SITE_METADATA.title,
-          summary: SITE_METADATA.description,
+          heading: SITE_METADATA.name,
+          tagline: SITE_METADATA.tagline,
         });
+      })
+  );
+
+  it.effect(
+    "should list every method the reading runs and the site's host when the image is drawn",
+    () =>
+      Effect.gen(function* () {
+        const card = yield* drawnCard;
+
+        expect({
+          host: card.querySelector("footer > p")?.textContent.trim(),
+          methods: textsOf(card, "footer li"),
+        }).toStrictEqual({
+          host: "uranai.imaim.ai",
+          methods: SITE_METADATA.methods,
+        });
+      })
+  );
+
+  it.effect(
+    "should embed the serif subset as a font when the image is drawn",
+    () =>
+      Effect.gen(function* () {
+        const card = yield* drawnCard;
+
+        expect(card.querySelector("style")?.textContent).toContain(
+          'src: url("data:font/woff2;base64,'
+        );
+      })
+  );
+});
+
+describe("the serif subset", () => {
+  it.effect(
+    "should hold every character the card sets in the serif when the copy changes",
+    () =>
+      Effect.gen(function* () {
+        const serifText = textsOf(yield* drawnCard, ".preview-serif").join("");
+
+        expect({
+          missing: Array.from(
+            new Intl.Segmenter("ja").segment(serifText),
+            ({ segment }) => segment
+          ).filter(
+            (character) =>
+              !/\s/u.test(character) &&
+              !PREVIEW_SERIF_GLYPHS.includes(character)
+          ),
+          seal: serifText.includes(SITE_METADATA.seal),
+        }).toStrictEqual({ missing: [], seal: true });
       })
   );
 });
