@@ -39,18 +39,11 @@
     "@shadcn/lint",
     "@totto2727/oxlint",
     "oxlint-tailwindcss",
-    // Run as the `effect-tsgo` binary and read for its `schema.json` by path,
-    // so no import names it.
-    "@effect/tsgo",
-    // Restates the exact tsrs version vite-plus depends on, so the pin check
-    // can compare the two.
-    "tsrs",
     // The Cloudflare CLI AGENTS.md has an agent run as `bunx cf`, and the
-    // oracle and property-test libraries the ticket-work skill builds tests
-    // with. No module imports any of them until a test or a command does.
+    // oracle library the ticket-work skill builds tests with. No module
+    // imports either of them until a test or a command does.
     "cf",
     "@tanstack/oracles",
-    "fast-check",
   ],
   "rules": {
     // The rule predicts that a production install omitting devDependencies
