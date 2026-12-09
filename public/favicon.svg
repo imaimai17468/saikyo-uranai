@@ -1,16 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The tab strip follows the OS rather than the page, so the icon does too. -->
+  <!-- A vermilion seal carrying 占, the stamp the preview card sets beside
+       the name. Every edge sits on an even unit, so at 16px each stroke
+       lands on a whole pixel instead of blurring across two. -->
   <style>
-    .bg { fill: #2c2520 }
-    .fg { fill: #f8f4ec }
+    .seal { fill: #ae3f2c }
+    .paper { fill: #f8f4ec }
+    /* The tab strip follows the OS rather than the page. On a dark strip the
+       paper frame carries the outline, and a lighter vermilion keeps the
+       seal from sinking into the dark. */
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #f8f4ec }
-      .fg { fill: #2c2520 }
+      .seal { fill: #c95540 }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="7" />
-  <!-- An "i" drawn as two rects: a rasterizer that resolves no font still
-       renders it, where a <text> glyph at 16px depends on the font stack. -->
-  <rect class="fg" x="13" y="6" width="6" height="6" rx="3" />
-  <rect class="fg" x="13" y="15" width="6" height="11" rx="3" />
+  <rect class="seal" width="32" height="32" rx="4" />
+  <path class="paper" fill-rule="evenodd" d="M4 2h24a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM4 4v24h24V4z" />
+  <!-- 占: the divining rod 卜 standing on the mouth 口, drawn as paths so
+       no font has to resolve it. -->
+  <path class="paper" fill-rule="evenodd" d="M14 6h2v4h6v2h-6v4h8v10H8V16h6zM10 18v6h12v-6z" />
 </svg>
