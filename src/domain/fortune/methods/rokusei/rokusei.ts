@@ -33,7 +33,7 @@ const STAR_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
   "lead",
 ];
 
-export interface RokuseiRaw {
+interface RokuseiRaw {
   /** The star, 0 for 土星 to 5 for 水星. */
   readonly star: number;
   /** The branch of the first of the three cautious years. */
@@ -50,7 +50,7 @@ export const calcRokusei = (date: SimpleDate): RokuseiRaw => {
   return { cautionStart: mod(centre - 1, 12), star };
 };
 
-export interface CautionPeriod {
+interface CautionPeriod {
   readonly from: number;
   readonly to: number;
 }

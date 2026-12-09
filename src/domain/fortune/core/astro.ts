@@ -61,7 +61,7 @@ const newMoonAfter = (newMoon: number): Option.Option<number> =>
   nextNewMoon(newMoon + PAST_NEW_MOON_DAYS);
 
 /** The JST day a lunar month starts on, and the day the next one starts. */
-export interface Lunation {
+interface Lunation {
   readonly start: SimpleDate;
   readonly next: SimpleDate;
 }

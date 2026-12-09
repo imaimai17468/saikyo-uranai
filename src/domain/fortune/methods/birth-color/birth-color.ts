@@ -25,7 +25,7 @@ const FAMILY_THEMES: readonly [ThemeKey, ...ThemeKey[]] = [
 ];
 
 /** The birth colour. */
-export interface BirthColor {
+interface BirthColor {
   readonly name: string;
   readonly hex: string;
   /** A line to set beside the swatch. */

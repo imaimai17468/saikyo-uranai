@@ -57,7 +57,7 @@ export const dayGanzhi = (date: SimpleDate): Ganzhi =>
 /** The pair of the calendar year that starts on 1 January. */
 export const calendarYearGanzhi = (year: number): Ganzhi => ganzhi(year - 4);
 
-export interface SolarMonth {
+interface SolarMonth {
   /** The year counted from 立春, so a birth before it falls in the year before. */
   readonly solarYear: number;
   /** The month counted from 立春: 0 is 寅 and 11 is 丑. */

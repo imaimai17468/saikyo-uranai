@@ -40,7 +40,7 @@ export interface FormValues {
 
 export type FormField = NameField | "birthdate" | "strokes";
 
-export interface FormProblem {
+interface FormProblem {
   readonly field: FormField;
   readonly message: string;
 }

@@ -82,7 +82,7 @@ export const AREA_QUIET_TEXTS = {
   work: "運気の流れとしては静かな充電期にあたるので、独立や大きな転身は急がず、今いる場所で力を蓄えるのが得策です。",
 } satisfies Record<OutlookArea, string>;
 
-export interface ThemeOutlookText {
+interface ThemeOutlookText {
   /** How the theme shows in friendships and work relations. */
   readonly relations: string;
   /** How the theme grows over the next few years. */
@@ -128,7 +128,7 @@ export const THEME_OUTLOOK_TEXTS = {
   },
 } satisfies Record<ThemeKey, ThemeOutlookText>;
 
-export interface ElementHealthText {
+interface ElementHealthText {
   /** Where the element is most present. */
   readonly strong: string;
   /** Where the element is least present. */

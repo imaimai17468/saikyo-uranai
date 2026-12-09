@@ -14,7 +14,7 @@ import { SectionOutlook } from "./section-outlook.tsx";
 import type { ShareContent } from "./share-links.ts";
 import { SharePanel } from "./share-panel.tsx";
 
-export interface ReadingViewProps extends ReadingSheetProps {
+interface ReadingViewProps extends ReadingSheetProps {
   readonly basis: readonly BasisEntry[];
   readonly readOn: SimpleDate;
   readonly share: ShareContent;

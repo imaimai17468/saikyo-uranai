@@ -39,7 +39,7 @@ export const BIRTHDAY_TEXTS: readonly [string, ...string[]] = [
 /** The fortune of a frame, from 大吉 to 凶. */
 export type FrameTexts = readonly [string, string, string, string];
 
-export interface FrameTextSet {
+interface FrameTextSet {
   /** The person's own core. */
   readonly jin: FrameTexts;
   /** How others see them. */
@@ -95,7 +95,7 @@ export const STAR_HEALTH_TEXTS: readonly [string, ...string[]] = [
   "目と頭を使いすぎる傾向があります。画面から離れる時間を意識してとり、夜は早めに照明を落としてください。",
 ];
 
-export interface TsuhenText {
+interface TsuhenText {
   /** How the person works. */
   readonly work: string;
   /** What suits them. */
@@ -168,7 +168,7 @@ export const TSUHEN_TEXTS: readonly [TsuhenText, ...TsuhenText[]] = [
   },
 ];
 
-export interface DayStemText {
+interface DayStemText {
   /** How money moves for the person. */
   readonly money: string;
   /** A scene where money tends to move. */

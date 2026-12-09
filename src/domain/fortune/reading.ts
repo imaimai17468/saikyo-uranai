@@ -91,7 +91,7 @@ export interface ReadingProfile {
   readonly frames: Option.Option<FrameLucks>;
 }
 
-export interface BirthColorFact {
+interface BirthColorFact {
   readonly name: string;
   readonly hex: string;
   readonly message: string;
@@ -155,7 +155,7 @@ export const personalYearNumber = (
   mod(Number(`${birthdate.month}${birthdate.day}${year}`) - 1, 9) + 1;
 
 /** The element there is most of and least of; a tie goes to the earlier in 木火土金水. */
-export interface ElementExtremes {
+interface ElementExtremes {
   /** The index, in 木火土金水, of the element there is most of. */
   readonly strong: number;
   /** The index of the element there is least of. */

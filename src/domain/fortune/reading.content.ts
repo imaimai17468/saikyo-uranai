@@ -4,7 +4,7 @@
  */
 import type { ThemeKey } from "@/domain/fortune/types.ts";
 
-export interface ThemeText {
+interface ThemeText {
   readonly catchphrase: string;
   readonly essence: string;
   /** How the theme reads when it is second. */
@@ -116,7 +116,7 @@ export const THEME_TEXTS = {
   },
 } satisfies Record<ThemeKey, ThemeText>;
 
-export interface ElementText {
+interface ElementText {
   readonly strong: string;
   readonly keyword: string;
   readonly weak: string;
@@ -169,7 +169,7 @@ export const ELEMENT_TEXTS: readonly [ElementText, ...ElementText[]] = [
   },
 ];
 
-export interface YearText {
+interface YearText {
   readonly label: string;
   readonly text: string;
 }

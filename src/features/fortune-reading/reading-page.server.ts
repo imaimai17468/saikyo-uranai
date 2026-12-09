@@ -14,12 +14,12 @@ import { shareContent, siteTopUrl } from "./share-links.ts";
 /** The query string the form sends: `sei`, `mei`, `birthdate` and `strokes`. */
 export type ReadingQuery = Readonly<Record<string, string>>;
 
-export interface ReadingShown extends ReadingRecord {
+interface ReadingShown extends ReadingRecord {
   readonly kind: "reading";
   readonly share: ShareContent;
 }
 
-export interface InputRefused {
+interface InputRefused {
   readonly kind: "refused";
   readonly message: string;
 }
