@@ -15,3 +15,7 @@ export const BIRTHDATE_MESSAGES = {
 
 /** What the stroke card says, before the characters still missing a count. */
 export const STROKES_MESSAGE = "の画数を入力してください";
+
+/** What the form says under its button about where the name and birthdate go. */
+export const PRIVACY_NOTE =
+  "入力した姓名と生年月日は、結果ページのアドレスに載せて送ります。鑑定に使うだけでデータベースには保存せず、共有用のリンクにも含めません。";

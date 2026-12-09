@@ -15,6 +15,7 @@ import {
   unknownCharsIn,
 } from "./form-values.ts";
 import type { CheckedNames, FormValues, NameField } from "./form-values.ts";
+import { PRIVACY_NOTE } from "./form.content.ts";
 import { NameInput } from "./name-input.tsx";
 import { checkAfterPause } from "./pause-timer.ts";
 import { StrokeCard } from "./stroke-card.tsx";
@@ -170,9 +171,14 @@ export const FortuneForm = ({ today }: FormPageProps) => {
           value={strokes}
           disabled={strokes === ""}
         />
-        <Button type="submit" size="lg">
-          占う
-        </Button>
+        <div className="flex flex-col gap-3">
+          <Button type="submit" size="lg">
+            占う
+          </Button>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {PRIVACY_NOTE}
+          </p>
+        </div>
       </form>
     </div>
   );
