@@ -5,6 +5,7 @@ import { NumberedSection } from "./numbered-section.tsx";
 import { NUMERALS } from "./numerals.content.ts";
 import { ReadingHero } from "./reading-hero.tsx";
 import type { ReadingSheetProps } from "./reading-hero.tsx";
+import { DISCLAIMER } from "./reading-page.content.ts";
 import { ReadingPoints } from "./reading-points.tsx";
 import { SectionOutlook } from "./section-outlook.tsx";
 import type { ShareContent } from "./share-links.ts";
@@ -59,9 +60,12 @@ export const ReadingView = ({ share, ...sheet }: ReadingViewProps) => {
         <FormLink>別の人を占う</FormLink>
       </div>
 
-      <footer className="text-center text-xs leading-relaxed text-muted-foreground">
-        漢字の画数データ: KANJIDIC2（© EDRDG, CC BY-SA 4.0）／ 天文計算:
-        astronomy-engine（MIT License）
+      <footer className="flex flex-col gap-3 text-center text-xs leading-relaxed text-balance text-muted-foreground">
+        <p>{DISCLAIMER}</p>
+        <p>
+          漢字の画数データ: KANJIDIC2（© EDRDG, CC BY-SA 4.0）／ 天文計算:
+          astronomy-engine（MIT License）
+        </p>
       </footer>
     </div>
   );
