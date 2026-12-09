@@ -6,3 +6,7 @@ export const REFUSALS = {
   tooLong: "姓・名はそれぞれ10文字以内で入力してください",
   unreadable: "この生年月日では鑑定できませんでした。別の日付でお試しください",
 };
+
+/** What the page's footer says about how far a reading can be relied on. */
+export const DISCLAIMER =
+  "鑑定は楽しみのための占いで、当たることや効果を保証するものではありません。健康やお金、進路のような大事なことは、この結果だけで決めないでください。";
