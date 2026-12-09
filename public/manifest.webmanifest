@@ -1,0 +1,25 @@
+{
+  "name": "いまいまい占い",
+  "short_name": "いまいまい占い",
+  "description": "四柱推命・九星気学・姓名判断など9つの占いを、姓名と生年月日からまとめて計算。あなたの本質と、今年と来年の運気の流れを一つの鑑定文で読み解きます。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ec",
+  "theme_color": "#f8f4ec",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
