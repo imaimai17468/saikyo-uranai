@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "source": {
+    "name": "saikyo-uranai",
+    "routes": [
+      {
+        "custom_domain": true,
+        "pattern": "uranai.imaim.ai"
+      }
+    ]
+  },
+  "resolved": {
+    "name": "saikyo-uranai",
+    "routes": [
+      {
+        "custom_domain": true,
+        "pattern": "uranai.imaim.ai"
+      }
+    ],
+    "account_id": "71dd5ac6d6f667426e2026f8c43dcef0"
+  },
+  "text": "{\n  \"name\": \"saikyo-uranai\",\n  \"routes\": [\n    {\n      \"custom_domain\": true,\n      \"pattern\": \"uranai.imaim.ai\"\n    }\n  ],\n  \"account_id\": \"71dd5ac6d6f667426e2026f8c43dcef0\"\n}\n"
+}
