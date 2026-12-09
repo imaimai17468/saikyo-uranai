@@ -13,6 +13,7 @@ export default defineConfig({
     // DOM under React breaks its updates.
     htmlAttrs: { lang: "ja", translate: "no" },
     link: [
+      { href: "/favicon.ico", rel: "icon", sizes: "32x32" },
       { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
       { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
       { href: "/manifest.webmanifest", rel: "manifest" },

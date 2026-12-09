@@ -285,9 +285,11 @@ describe("smoke", () => {
       "/robots.txt",
       "/sitemap.xml",
       "/manifest.webmanifest",
+      "/favicon.ico",
       "/apple-touch-icon.png",
       "/icon-192.png",
       "/icon-512.png",
+      "/icon-maskable-512.png",
       "/og",
     ]);
   });

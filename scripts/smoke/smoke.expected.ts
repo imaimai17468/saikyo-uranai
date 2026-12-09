@@ -56,9 +56,11 @@ export const ROUTES: readonly Route[] = [
     "/robots.txt",
     "/sitemap.xml",
     "/manifest.webmanifest",
+    "/favicon.ico",
     "/apple-touch-icon.png",
     "/icon-192.png",
     "/icon-512.png",
+    "/icon-maskable-512.png",
   ].map((path): Route => ({
     headers: {},
     location: null,
