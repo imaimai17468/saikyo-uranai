@@ -4,9 +4,9 @@ import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import { parseIsoDate } from "@/domain/fortune/core/date.ts";
 import { isBirthdateInRange, nameProblem } from "@/domain/fortune/input.ts";
 import { parseStrokeOverrides } from "@/domain/fortune/methods/seimei/strokes.ts";
-import type { Reading } from "@/domain/fortune/reading.ts";
 import { runAllFortunes } from "@/domain/fortune/run-all.ts";
 import { makeRunHandler } from "@/shared/infrastructure/runtime.ts";
+import type { ReadingRecord } from "./reading-export.ts";
 import { REFUSALS } from "./reading-page.content.ts";
 import type { ShareContent } from "./share-links.ts";
 import { shareContent, siteTopUrl } from "./share-links.ts";
@@ -14,12 +14,8 @@ import { shareContent, siteTopUrl } from "./share-links.ts";
 /** The query string the form sends: `sei`, `mei`, `birthdate` and `strokes`. */
 export type ReadingQuery = Readonly<Record<string, string>>;
 
-export interface ReadingShown {
+export interface ReadingShown extends ReadingRecord {
   readonly kind: "reading";
-  readonly sei: string;
-  readonly mei: string;
-  readonly birthdate: SimpleDate;
-  readonly reading: Reading;
   readonly share: ShareContent;
 }
 
@@ -78,9 +74,11 @@ export const readingPageProps = (
       today,
     }),
     Option.map((report): ReadingPageProps => ({
+      basis: report.basis,
       birthdate: report.birthdate,
       kind: "reading",
       mei: report.mei,
+      readOn: today,
       reading: report.reading,
       sei: report.sei,
       share: shareContent(report.reading, siteUrl),

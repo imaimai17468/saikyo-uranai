@@ -1,6 +1,6 @@
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import type { Reading } from "@/domain/fortune/reading.ts";
-import { birthdateLabel } from "./birthdate-label.ts";
+import { birthdateLabel } from "./japanese-date.ts";
 
 /** Who a reading is for, and the reading. */
 export interface ReadingSheetProps {
