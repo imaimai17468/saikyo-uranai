@@ -1,7 +1,10 @@
 import { defineConfig } from "void/config";
 
 export default defineConfig({
-  cloudflare: { name: "saikyo-uranai" },
+  cloudflare: {
+    name: "saikyo-uranai",
+    routes: [{ custom_domain: true, pattern: "uranai.imaim.ai" }],
+  },
   // A read must see every write committed before it, which a lagging
   // replica does not, and omitting the option keeps replication as it was.
   database: { readReplication: false },
