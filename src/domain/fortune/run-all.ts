@@ -1,5 +1,7 @@
 /** Every method run on one input, and the reading built from their results. */
 import { Option, pipe } from "effect";
+import { readingBasis } from "@/domain/fortune/basis.ts";
+import type { BasisEntry } from "@/domain/fortune/basis.ts";
 import type { SimpleDate } from "@/domain/fortune/core/date.ts";
 import {
   birthColorMethod,
@@ -39,7 +41,7 @@ import {
   westernMethod,
 } from "@/domain/fortune/methods/western/western.ts";
 import { buildReading } from "@/domain/fortune/reading.ts";
-import type { Reading } from "@/domain/fortune/reading.ts";
+import type { Reading, ReadingFacts } from "@/domain/fortune/reading.ts";
 import { scoreThemes } from "@/domain/fortune/themes.ts";
 import type { MethodResult } from "@/domain/fortune/types.ts";
 
@@ -60,6 +62,8 @@ export interface FortuneReport {
   readonly reading: Reading;
   /** Each method's result the reading was built from. */
   readonly methods: readonly MethodResult[];
+  /** What each method gave, written out, for the reading's export. */
+  readonly basis: readonly BasisEntry[];
 }
 
 /**
@@ -87,35 +91,37 @@ export const runAllFortunes = (
       const color = birthColorOf(date);
       const shichu = calcShichu(date);
       const { seal, tone } = mayaSignOf(date);
+      const facts: ReadingFacts = {
+        birthColor: {
+          hex: color.hex,
+          message: color.message,
+          name: color.name,
+        },
+        birthdate: date,
+        caution: nextCautionPeriod(calcRokusei(date), input.today.year),
+        elementCounts: shichu.elementCounts,
+        lifePath: lifePathNumber(date),
+        profile: {
+          birthStar: birthStarOf(date),
+          birthdayNumber: birthdayNumber(date),
+          centerTsuhen: shichu.centerTsuhen,
+          dayStem: shichu.day.stem,
+          frames: nameFrameLucks(input.sei, input.mei, input.strokeOverrides),
+          moonSign: moonSignOf(date),
+          seal,
+          shuku,
+          sunSign: sunSignOf(date),
+          tone,
+        },
+        themes: scoreThemes(methods),
+        today: input.today,
+      };
       return {
+        basis: readingBasis(facts),
         birthdate: date,
         mei: input.mei,
         methods,
-        reading: buildReading({
-          birthColor: {
-            hex: color.hex,
-            message: color.message,
-            name: color.name,
-          },
-          birthdate: date,
-          caution: nextCautionPeriod(calcRokusei(date), input.today.year),
-          elementCounts: shichu.elementCounts,
-          lifePath: lifePathNumber(date),
-          profile: {
-            birthStar: birthStarOf(date),
-            birthdayNumber: birthdayNumber(date),
-            centerTsuhen: shichu.centerTsuhen,
-            dayStem: shichu.day.stem,
-            frames: nameFrameLucks(input.sei, input.mei, input.strokeOverrides),
-            moonSign: moonSignOf(date),
-            seal,
-            shuku,
-            sunSign: sunSignOf(date),
-            tone,
-          },
-          themes: scoreThemes(methods),
-          today: input.today,
-        }),
+        reading: buildReading(facts),
         sei: input.sei,
       };
     })
