@@ -14,21 +14,25 @@ const LEADING_SLASHES = /[/\\]+/u;
  * image. The URLs stay paths on this site, which Void makes absolute against
  * the request's origin, so the tags name whichever host served the page.
  */
-export const siteHead = (path: string): HeadConfig => ({
-  meta: [
-    { content: SITE_METADATA.description, name: "description" },
-    { content: "website", property: "og:type" },
-    { content: SITE_METADATA.title, property: "og:title" },
-    { content: SITE_METADATA.description, property: "og:description" },
-    { content: path.replace(LEADING_SLASHES, "/"), property: "og:url" },
-    { content: PREVIEW_IMAGE.path, property: "og:image" },
-    { content: String(PREVIEW_IMAGE.width), property: "og:image:width" },
-    { content: String(PREVIEW_IMAGE.height), property: "og:image:height" },
-    {
-      content: `${SITE_METADATA.title}: ${SITE_METADATA.description}`,
-      property: "og:image:alt",
-    },
-    { content: "summary_large_image", name: "twitter:card" },
-  ],
-  title: SITE_METADATA.title,
-});
+export const siteHead = (path: string): HeadConfig => {
+  const imageAlt = `${SITE_METADATA.name}: ${SITE_METADATA.tagline.join("")}`;
+  return {
+    meta: [
+      { content: SITE_METADATA.description, name: "description" },
+      { content: SITE_METADATA.name, property: "og:site_name" },
+      { content: "ja_JP", property: "og:locale" },
+      { content: "website", property: "og:type" },
+      { content: SITE_METADATA.title, property: "og:title" },
+      { content: SITE_METADATA.description, property: "og:description" },
+      { content: path.replace(LEADING_SLASHES, "/"), property: "og:url" },
+      { content: PREVIEW_IMAGE.path, property: "og:image" },
+      { content: "image/png", property: "og:image:type" },
+      { content: String(PREVIEW_IMAGE.width), property: "og:image:width" },
+      { content: String(PREVIEW_IMAGE.height), property: "og:image:height" },
+      { content: imageAlt, property: "og:image:alt" },
+      { content: "summary_large_image", name: "twitter:card" },
+      { content: imageAlt, name: "twitter:image:alt" },
+    ],
+    title: SITE_METADATA.title,
+  };
+};
