@@ -54,7 +54,6 @@ const downloadUrl = (url: string, name: string) => {
  */
 export const ExportForm = ({ doc }: { readonly doc: ReadingExport }) => {
   const formatName = useId();
-  const identityId = useId();
   const identityHintId = useId();
   const [format, setFormat] = useState<ExportFormat>("markdown");
   const [identity, setIdentity] = useState<IdentityMode>("mask");
@@ -114,12 +113,11 @@ export const ExportForm = ({ doc }: { readonly doc: ReadingExport }) => {
           {EXPORT_DIALOG_TEXTS.formatLegend}
         </legend>
         {FORMATS.map((option) => (
-          <div
+          <label
             key={option.value}
-            className="flex items-baseline gap-3 rounded-sm border border-border px-4 py-3 has-checked:border-foreground"
+            className="flex cursor-pointer items-baseline gap-3 rounded-sm border border-border px-4 py-3 transition-colors hover:border-muted-foreground has-checked:border-foreground has-checked:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
           >
             <input
-              id={`${formatName}-${option.value}`}
               type="radio"
               name={formatName}
               value={option.value}
@@ -129,52 +127,42 @@ export const ExportForm = ({ doc }: { readonly doc: ReadingExport }) => {
                 setFormat(option.value);
                 setStatus("idle");
               }}
-              className="accent-primary"
+              className="accent-primary outline-none"
             />
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor={`${formatName}-${option.value}`}
-                className="cursor-pointer font-display"
-              >
-                {option.label}
-              </label>
-              <p
+            <span className="flex flex-col gap-1 font-display">
+              {option.label}
+              <span
                 id={`${formatName}-${option.value}-description`}
-                className="text-sm leading-relaxed text-muted-foreground"
+                className="font-sans text-sm leading-relaxed text-muted-foreground"
               >
                 {option.description}
-              </p>
-            </div>
-          </div>
+              </span>
+            </span>
+          </label>
         ))}
       </fieldset>
 
-      <div className="flex items-start gap-3">
-        <div className="flex h-5 items-center">
-          <input
-            id={identityId}
-            type="checkbox"
-            checked={identity === "mask"}
-            aria-describedby={identityHintId}
-            onChange={(event) => {
-              setIdentity(IDENTITY_BY_CHECKED[`${event.target.checked}`]);
-              setStatus("idle");
-            }}
-            className="size-4 accent-primary"
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={identityId} className="text-sm font-medium">
-            {EXPORT_DIALOG_TEXTS.identityLabel}
-          </label>
-          <p
+      <label className="flex cursor-pointer items-baseline gap-3 rounded-sm border border-transparent px-4 py-3 transition-colors hover:border-muted-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring">
+        <input
+          type="checkbox"
+          checked={identity === "mask"}
+          aria-describedby={identityHintId}
+          onChange={(event) => {
+            setIdentity(IDENTITY_BY_CHECKED[`${event.target.checked}`]);
+            setStatus("idle");
+          }}
+          className="size-4 accent-primary outline-none"
+        />
+        <span className="flex flex-col gap-1 text-sm font-medium">
+          {EXPORT_DIALOG_TEXTS.identityLabel}
+          <span
             id={identityHintId}
-            className="text-sm leading-relaxed text-muted-foreground"
+            className="leading-relaxed font-normal text-muted-foreground"
           >
             {EXPORT_DIALOG_TEXTS.identityHint}
-          </p>
-        </div>
-      </div>
+          </span>
+        </span>
+      </label>
 
       {actionsByFormat[format]}
 
