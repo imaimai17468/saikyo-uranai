@@ -3,6 +3,9 @@ import { defineConfig } from "void/config";
 export default defineConfig({
   cloudflare: {
     name: "saikyo-uranai",
+    // Workers Logs would keep each request's URL, and the result page's query
+    // carries the name and birthdate the reading was asked for.
+    observability: { enabled: false },
     routes: [{ custom_domain: true, pattern: "uranai.imaim.ai" }],
   },
   // A read must see every write committed before it, which a lagging
