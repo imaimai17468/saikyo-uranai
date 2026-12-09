@@ -85,6 +85,13 @@ describe(readingPageProps, () => {
     ).toStrictEqual(["山田", "太郎", { day: 15, month: 1, year: 1990 }]);
   });
 
+  it("should hand the page the day of the reading and each method's result when the reading is shown", () => {
+    const props = readingPageProps(VALID, TODAY, SITE);
+    expect(
+      props.kind === "reading" && [props.readOn, props.basis.length]
+    ).toStrictEqual([TODAY, 10]);
+  });
+
   it("should share the site's top page and no name when the reading is shown", () => {
     const props = readingPageProps(VALID, TODAY, SITE);
     expect(
