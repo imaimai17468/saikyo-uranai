@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- The tab strip follows the OS rather than the page, so the icon does too. -->
   <style>
-    .bg { fill: #0a0a0a }
-    .fg { fill: #fafafa }
+    .bg { fill: #2c2520 }
+    .fg { fill: #f8f4ec }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #fafafa }
-      .fg { fill: #0a0a0a }
+      .bg { fill: #f8f4ec }
+      .fg { fill: #2c2520 }
     }
   </style>
   <rect class="bg" width="32" height="32" rx="7" />
