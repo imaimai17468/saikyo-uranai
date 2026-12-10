@@ -13,14 +13,16 @@ Void がコードの import から推測するリソースは無い。初回の�
 ## デプロイ
 
 ```bash
-bunx void auth login   # 初回だけ。デプロイ先（Cloudflare か Void のプラットフォーム）を選んでログインする
-bun run deploy         # void deploy を実行する
+bunx void auth login   # 初回だけ。Cloudflare を選んでログインする
+bun run deploy         # void deploy --platform cloudflare を実行する
 ```
 
-デプロイ先は `.void/project.json` に保存され、`--platform cloudflare` か
-`--platform void` で上書きできる。初回のデプロイのあとにできる `void.lock.json` は
-コミットする。別のマシンや CI からデプロイするときは、このファイルがリソースの
-ID を引き継ぐ。
+デプロイ先は Cloudflare に直接と決めてあり、`package.json` の `deploy` が
+`--platform cloudflare` を付ける。`void deploy` だけだとデプロイ先を
+`.void/project.json` から読み、このファイルが無いマシンでは非対話のまま止まる。
+Worker の名前とアカウントは `void.config.ts` と `void.lock.json` から決まる。
+`void.lock.json` はコミットしてあり、別のマシンや CI からデプロイするときも
+同じ Worker に届く。
 
 デプロイ前に確認すること:
 
