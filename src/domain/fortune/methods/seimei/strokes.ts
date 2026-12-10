@@ -113,7 +113,9 @@ const parseOverridePair = (pair: string): Option.Option<Override> => {
     Option.all({
       char: pipe(
         Option.fromNullishOr(char),
-        Option.filter((value) => Array.length(splitChars(value)) === 1)
+        Option.map(splitChars),
+        Option.filter((chars) => Array.length(chars) < 2),
+        Option.flatMap(Array.head)
       ),
       strokes: pipe(
         Option.fromNullishOr(count),
