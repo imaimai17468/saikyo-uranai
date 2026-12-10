@@ -32,8 +32,9 @@ export const KANA_STROKES: ReadonlyMap<string, number> = new Map([
   ...kanaRow("ヤユヨ", [2, 2, 3]),
   ...kanaRow("ラリルレロ", [2, 2, 2, 1, 3]),
   ...kanaRow("ワヰヱヲン", [2, 4, 3, 3, 2]),
-  // The iteration mark is counted as written, in 3 strokes.
-  ...kanaRow("ー々ヶ", [1, 3, 3]),
+  // The iteration marks are counted as written: 々 in 3 strokes, ゝ and ヽ
+  // in 1. ゞ and ヾ add the dakuten's 2 like any voiced kana.
+  ...kanaRow("ー々ヶゝヽ", [1, 3, 3, 1, 1]),
 ]);
 
 /** Each small kana and the full-size kana it counts as. */

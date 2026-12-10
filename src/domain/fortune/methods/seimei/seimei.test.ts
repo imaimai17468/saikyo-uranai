@@ -23,6 +23,10 @@ describe(lookupStrokes, () => {
     ["ゃ", 3],
     ["々", 3],
     ["ヴ", 5],
+    ["ゝ", 1],
+    ["ゞ", 3],
+    ["ヽ", 1],
+    ["ヾ", 3],
   ])(
     "should count %s as %i strokes when the sources are looked up",
     (char, strokes) => {
