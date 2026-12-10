@@ -62,6 +62,10 @@ describe(findUnknownChars, () => {
       findUnknownChars("髙橋", parseStrokeOverrides("髙:11"))
     ).toStrictEqual([]);
   });
+
+  it("should list nothing when the name holds a small kana that counts as its full size", () => {
+    expect(findUnknownChars("ゕゖヵ", NO_OVERRIDES)).toStrictEqual([]);
+  });
 });
 
 describe(parseStrokeOverrides, () => {

@@ -39,8 +39,8 @@ export const KANA_STROKES: ReadonlyMap<string, number> = new Map([
 /** Each small kana and the full-size kana it counts as. */
 export const SMALL_KANA: ReadonlyMap<string, string> = new Map(
   Array.zip(
-    Array.fromIterable("ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ"),
-    Array.fromIterable("あいうえおつやゆよわアイウエオツヤユヨワ")
+    Array.fromIterable("ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵ"),
+    Array.fromIterable("あいうえおつやゆよわかけアイウエオツヤユヨワカ")
   )
 );
 
