@@ -3,8 +3,8 @@ import type { NameProblem } from "@/domain/fortune/input.ts";
 /** What the form says under a name field, the label above naming the field. */
 export const NAME_MESSAGES = {
   missing: "入力してください",
-  notKanji: "漢字で入力してください",
   tooLong: "10字以内にしてください",
+  unsupportedChars: "漢字・ひらがな・カタカナで入力してください",
 } satisfies Record<NameProblem, string>;
 
 /** What the form says under the birthdate. */

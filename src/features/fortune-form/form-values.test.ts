@@ -121,7 +121,11 @@ describe(formProblems, () => {
   it.each<readonly [FormValues, FormField, string]>([
     [EMPTY_VALUES, "sei", "入力してください"],
     [EMPTY_VALUES, "mei", "入力してください"],
-    [{ ...FILLED, sei: "やまだ" }, "sei", "漢字で入力してください"],
+    [
+      { ...FILLED, sei: "Yamada" },
+      "sei",
+      "漢字・ひらがな・カタカナで入力してください",
+    ],
     [
       { ...FILLED, mei: "一二三四五六七八九十壱" },
       "mei",
@@ -166,13 +170,13 @@ describe(shownProblems, () => {
       [],
     ],
     [
-      "the checked family name in kana",
+      "the checked family name in half-width kana",
       {
-        checked: { mei: "", sei: "やまだ" },
+        checked: { mei: "", sei: "ﾔﾏﾀﾞ" },
         composing: "none",
         submitted: false,
         today: TODAY,
-        values: { ...EMPTY_VALUES, sei: "やまだ" },
+        values: { ...EMPTY_VALUES, sei: "ﾔﾏﾀﾞ" },
       },
       ["sei"],
     ],
@@ -188,13 +192,13 @@ describe(shownProblems, () => {
       ["mei"],
     ],
     [
-      "nothing for the name an IME is composing in, though its last check found kana",
+      "nothing for the name an IME is composing in, though its last check found a space",
       {
-        checked: { mei: "太郎", sei: "やまだ" },
+        checked: { mei: "太郎", sei: "山田 " },
         composing: "sei",
         submitted: true,
         today: TODAY,
-        values: { ...FILLED, sei: "やまだ" },
+        values: { ...FILLED, sei: "山田 " },
       },
       [],
     ],
