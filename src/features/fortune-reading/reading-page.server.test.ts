@@ -30,16 +30,25 @@ const kindOf = (props: ReadingPageProps): string => {
 describe(readingPageProps, () => {
   it.each<readonly [ReadingQuery, string]>([
     [{}, "姓・名・生年月日を入力してください"],
-    [{ ...VALID, sei: "  " }, "姓・名は漢字で入力してください"],
-    [{ ...VALID, sei: "やまだ" }, "姓・名は漢字で入力してください"],
-    [{ ...VALID, mei: "Taro" }, "姓・名は漢字で入力してください"],
     [
-      { ...VALID, mei: "", sei: "やまだ" },
+      { ...VALID, sei: "  " },
+      "姓・名は漢字・ひらがな・カタカナで入力してください",
+    ],
+    [
+      { ...VALID, sei: "ﾔﾏﾀﾞ" },
+      "姓・名は漢字・ひらがな・カタカナで入力してください",
+    ],
+    [
+      { ...VALID, mei: "Taro" },
+      "姓・名は漢字・ひらがな・カタカナで入力してください",
+    ],
+    [
+      { ...VALID, mei: "", sei: "Yamada" },
       "姓・名・生年月日を入力してください",
     ],
     [
-      { ...VALID, mei: "一二三四五六七八九十壱", sei: "やまだ" },
-      "姓・名は漢字で入力してください",
+      { ...VALID, mei: "一二三四五六七八九十壱", sei: "Yamada" },
+      "姓・名は漢字・ひらがな・カタカナで入力してください",
     ],
     [{ ...VALID, mei: "" }, "姓・名・生年月日を入力してください"],
     [
@@ -71,6 +80,7 @@ describe(readingPageProps, () => {
       "1900年1月1日から今日までの生年月日を入力してください",
     ],
     [VALID, "reading"],
+    [{ ...VALID, mei: "はなこ", sei: "ヤマダ" }, "reading"],
   ])(
     "should answer %o with %s when it is read on 2026-12-08",
     (query, expected) => {

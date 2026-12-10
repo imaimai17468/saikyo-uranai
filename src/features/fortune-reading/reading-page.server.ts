@@ -56,8 +56,8 @@ export const readingPageProps = (
   if (problems.includes("missing") || Option.isNone(birthdate)) {
     return refused(REFUSALS.missing);
   }
-  if (problems.includes("notKanji")) {
-    return refused(REFUSALS.notKanji);
+  if (problems.includes("unsupportedChars")) {
+    return refused(REFUSALS.unsupportedChars);
   }
   if (problems.includes("tooLong")) {
     return refused(REFUSALS.tooLong);

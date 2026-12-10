@@ -62,6 +62,16 @@ describe(findUnknownChars, () => {
       findUnknownChars("髙橋", parseStrokeOverrides("髙:11"))
     ).toStrictEqual([]);
   });
+
+  it("should list nothing when the name holds a small kana that counts as its full size", () => {
+    expect(findUnknownChars("ゕゖヵ", NO_OVERRIDES)).toStrictEqual([]);
+  });
+
+  it("should list nothing when the URL writes the counted character decomposed", () => {
+    expect(
+      findUnknownChars("ゞ", parseStrokeOverrides("ゝ\u{3099}:3"))
+    ).toStrictEqual([]);
+  });
 });
 
 describe(parseStrokeOverrides, () => {
@@ -74,6 +84,7 @@ describe(parseStrokeOverrides, () => {
     "髙:-1",
     "髙:1.5",
     "あい:3",
+    "あいう:3",
     "x:abc",
     "髙:80",
     ":5",
