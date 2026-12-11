@@ -26,7 +26,7 @@
     "dead-code": "fallow dead-code",
     "dupes": "fallow dupes ./src",
     "doctor": "react-doctor",
-    "deploy": "void deploy",
+    "deploy": "void deploy --platform cloudflare",
     "generate-void": "void prepare"
   },
   "dependencies": {
