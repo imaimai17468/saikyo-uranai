@@ -13,16 +13,23 @@ Void がコードの import から推測するリソースは無い。初回の�
 ## デプロイ
 
 ```bash
-bunx void auth login   # 初回だけ。Cloudflare を選んでログインする
-bun run deploy         # void deploy --platform cloudflare を実行する
+bunx void connect --platform cloudflare   # チェックアウトごとに一度。デプロイ先を Cloudflare に決めてログインする
+bun run deploy                            # void deploy --platform cloudflare を実行する
 ```
 
 デプロイ先は Cloudflare に直接と決めてあり、`package.json` の `deploy` が
-`--platform cloudflare` を付ける。`void deploy` だけだとデプロイ先を
-`.void/project.json` から読み、このファイルが無いマシンでは非対話のまま止まる。
-Worker の名前とアカウントは `void.config.ts` と `void.lock.json` から決まる。
-`void.lock.json` はコミットしてあり、別のマシンや CI からデプロイするときも
-同じ Worker に届く。
+`--platform cloudflare` を付ける。Worker の名前とアカウントは `void.config.ts` と
+`void.lock.json` から決まる。`void.lock.json` はコミットしてあり、別のマシンや CI から
+デプロイするときも同じ Worker に届く。ただし `void.lock.json` はデプロイ先を引き継がない。
+
+`void connect` が選んだデプロイ先は `.void/project.json` に保存される。`void secret` と
+`void project logs` はデプロイ先をこのファイルから読み、`--platform` を受け付けない。
+`.void/` は gitignore の対象なので、初回のデプロイをしたチェックアウトの外（別のマシン、
+CI、新しい worktree）にはこのファイルが無い。`bun run deploy` はこのファイルが無くても
+動くが、`void secret` と `void project logs` を使う前には `void connect --platform cloudflare`
+を実行する。CI など非対話のシェルでは、`CLOUDFLARE_API_TOKEN` と、トークンが複数の
+アカウントに届くときは `CLOUDFLARE_ACCOUNT_ID` を置いてから実行する
+（`node_modules/void/docs/reference/cli/auth.md`、`reference/cli/secrets.md`）。
 
 デプロイ前に確認すること:
 
