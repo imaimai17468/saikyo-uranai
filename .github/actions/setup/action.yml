@@ -7,7 +7,7 @@ runs:
     # Installs every tool in mise.toml and exports them on PATH for the
     # steps that follow, so mise.toml is the one place those versions are written.
     - name: Install the toolchain from mise.toml
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
     # bun install has hung on a stalled registry connection with no output
     # past its version line, holding the job until its own timeout. Each try
